@@ -33,4 +33,14 @@ class EffectifService
             ->get()
             ->sum(fn (BandeElevage $bande) => $this->depuisCumuls($bande));
     }
+
+    public function reste(BandeElevage $bande, ?int $exclureMortaliteId = null): int
+    {
+        $morts = (int) $bande->mortalites()
+            ->when($exclureMortaliteId, fn ($requete) => $requete->where('id', '<>', $exclureMortaliteId))
+            ->sum('quantite');
+        $vendus = (int) $bande->ventes()->sum('nombre_sujets');
+
+        return $bande->effectif_initial - $morts - $vendus;
+    }
 }

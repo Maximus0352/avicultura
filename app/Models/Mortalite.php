@@ -12,6 +12,15 @@ class Mortalite extends Model
     /** @use HasFactory<\Database\Factories\MortaliteFactory> */
     use HasFactory, AppartientAUneExploitation;
 
+    public const MOTIFS = [
+        'maladie' => 'Maladie',
+        'accident' => 'Accident',
+        'predation' => 'Prédation',
+        'chaleur' => 'Chaleur',
+        'inconnu' => 'Inconnu',
+        'autre' => 'Autre',
+    ];
+
     protected $table = 'mortalites';
 
     protected $fillable = [

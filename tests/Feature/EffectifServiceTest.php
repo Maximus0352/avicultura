@@ -85,4 +85,12 @@ class EffectifServiceTest extends TestCase
 
         $this->assertSame(370, $this->service->presentDans($this->bande->poulailler_id));
     }
+
+    public function test_le_reste_declarable_exclut_la_mortalite_corrigee(): void
+    {
+        $vingt = Mortalite::where('bande_id', $this->bande->id)->where('quantite', 20)->firstOrFail();
+
+        $this->assertSame(370, $this->service->reste($this->bande));
+        $this->assertSame(390, $this->service->reste($this->bande, $vingt->id));
+    }
 }

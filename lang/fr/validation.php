@@ -46,5 +46,12 @@ return [
         'date_fin_prevue' => 'date de fin prévue',
         'date_fin_reelle' => 'date de fin réelle',
         'effectif_initial' => 'effectif initial',
+        'bande_id' => 'bande',
+        'date_mortalite' => 'date',
+        'quantite' => 'quantité',
+        'motif' => 'motif',
+        'observation' => 'observation',
+        'du' => 'date de début',
+        'au' => 'date de fin',
     ],
 ];

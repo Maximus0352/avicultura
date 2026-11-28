@@ -5,6 +5,7 @@ use App\Http\Controllers\BandeElevageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploitationController;
 use App\Http\Controllers\MonExploitationController;
+use App\Http\Controllers\MortaliteController;
 use App\Http\Controllers\PoulaillerController;
 use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\UserController;
@@ -49,11 +50,17 @@ Route::middleware(['auth', 'actif'])->group(function () {
         Route::post('/bandes/{bande}/demarrer', [BandeElevageController::class, 'demarrer'])->name('bandes.demarrer');
         Route::post('/bandes/{bande}/terminer', [BandeElevageController::class, 'terminer'])->name('bandes.terminer');
         Route::post('/bandes/{bande}/annuler', [BandeElevageController::class, 'annuler'])->name('bandes.annuler');
+        Route::resource('mortalites', MortaliteController::class)
+            ->parameters(['mortalites' => 'mortalite'])
+            ->only(['edit', 'update']);    
     });
 
     Route::middleware(['role:responsable,agent', 'exploitation.active'])->group(function () {
         Route::resource('bandes', BandeElevageController::class)
             ->parameters(['bandes' => 'bande'])
             ->only(['index', 'show']);
+        Route::resource('mortalites', MortaliteController::class)
+            ->parameters(['mortalites' => 'mortalite'])
+            ->only(['index', 'create', 'store']);
     });
 });
