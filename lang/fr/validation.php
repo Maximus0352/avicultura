@@ -24,6 +24,10 @@ return [
     ],
     'after' => 'Le champ :attribute doit être une date postérieure à :date.',
     'before_or_equal' => 'Le champ :attribute doit être une date antérieure ou égale à :date.',
+    'gt' => [
+        'numeric' => 'Le champ :attribute doit être supérieur à :value.',
+    ],
+    'decimal' => 'Le champ :attribute doit avoir au plus :decimal décimales.',
     'attributes' => [
         'nom' => 'nom',
         'localisation' => 'localisation',
@@ -53,5 +57,9 @@ return [
         'observation' => 'observation',
         'du' => 'date de début',
         'au' => 'date de fin',
+        'date_pesee' => 'date',
+        'nombre_sujets' => 'nombre de sujets',
+        'poids_moyen' => 'poids moyen',
+        'date_activite' => 'date',
     ],
 ];

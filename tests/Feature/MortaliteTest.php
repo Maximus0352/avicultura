@@ -352,4 +352,22 @@ class MortaliteTest extends TestCase
             ->assertSee('<td>B-ALPHA</td>', false)
             ->assertDontSee('<td>B-BETA</td>', false);
     }
+
+    public function test_la_page_de_correction_affiche_l_historique(): void
+    {
+        $mortalite = $this->mortalite(['quantite' => 5, 'motif' => 'maladie']);
+
+        $this->actingAs($this->responsable)
+            ->put("/mortalites/{$mortalite->id}", $this->donnees([
+                'date_mortalite' => $this->jour(-5),
+                'quantite' => 8,
+                'motif' => 'accident',
+            ]));
+
+        $this->get("/mortalites/{$mortalite->id}/modifier")
+            ->assertOk()
+            ->assertSee('Historique des corrections')
+            ->assertSee('Maladie')
+            ->assertSee('Accident');
+    }
 }

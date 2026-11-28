@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BandeElevage;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 class EffectifService
 {
@@ -42,5 +43,15 @@ class EffectifService
         $vendus = (int) $bande->ventes()->sum('nombre_sujets');
 
         return $bande->effectif_initial - $morts - $vendus;
+    }
+
+    public function bandesEnCoursAvecVivant(): Collection
+    {
+        return BandeElevage::where('statut', 'en_cours')
+            ->withSum('mortalites', 'quantite')
+            ->withSum('ventes', 'nombre_sujets')
+            ->orderBy('code')
+            ->get()
+            ->each(fn (BandeElevage $bande) => $bande->setAttribute('vivant', $this->depuisCumuls($bande)));
     }
 }

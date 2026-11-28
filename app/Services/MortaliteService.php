@@ -11,8 +11,11 @@ use Illuminate\Validation\ValidationException;
 
 class MortaliteService
 {
-    public function __construct(private HistoriqueService $historique, private EffectifService $effectifs)
-    {
+    public function __construct(
+        private HistoriqueService $historique,
+        private EffectifService $effectifs,
+        private ControleBande $controle
+    ) {
     }
 
     public function creer(User $acteur, array $donnees): Mortalite
@@ -66,31 +69,12 @@ class MortaliteService
 
     private function bandeEnCours(int $id): BandeElevage
     {
-        $bande = BandeElevage::whereKey($id)->lockForUpdate()->first();
-
-        if ($bande === null) {
-            throw ValidationException::withMessages(['bande_id' => 'Bande introuvable.']);
-        }
-
-        if ($bande->statut !== 'en_cours') {
-            throw ValidationException::withMessages([
-                'bande_id' => 'Les opérations ne sont possibles que sur une bande en cours.',
-            ]);
-        }
-
-        return $bande;
+        return $this->controle->bandeEnCours($id);
     }
 
     private function verifierDate(BandeElevage $bande, string $date): void
     {
-        $jour = Carbon::parse($date)->startOfDay();
-
-        if ($jour->lt($bande->date_debut) || $jour->gt(Carbon::today())) {
-            throw ValidationException::withMessages([
-                'date_mortalite' => 'La date doit être comprise entre le début de la bande ('
-                    . $bande->date_debut->format('d/m/Y') . ') et aujourd\'hui.',
-            ]);
-        }
+        $this->controle->verifierDate($bande, $date, 'date_mortalite');
     }
 
     private function verifierEffectif(BandeElevage $bande, int $quantite, ?int $exclureId): void

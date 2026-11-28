@@ -5,20 +5,22 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMortaliteRequest;
 use App\Http\Requests\UpdateMortaliteRequest;
 use App\Models\BandeElevage;
-use App\Models\HistoriqueModification;
 use App\Models\Mortalite;
 use App\Services\EffectifService;
+use App\Services\HistoriqueService;
 use App\Services\MortaliteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class MortaliteController extends Controller
 {
-    public function __construct(private MortaliteService $service, private EffectifService $effectifs)
-    {
+    public function __construct(
+        private MortaliteService $service,
+        private EffectifService $effectifs,
+        private HistoriqueService $historiques
+    ) {
     }
 
     public function index(Request $request): View
@@ -60,7 +62,7 @@ class MortaliteController extends Controller
     {
         Gate::authorize('create', Mortalite::class);
 
-        return view('mortalites.create', ['bandes' => $this->bandesEnCours()]);
+        return view('mortalites.create', ['bandes' => $this->effectifs->bandesEnCoursAvecVivant()]);
     }
 
     public function store(StoreMortaliteRequest $request): RedirectResponse
@@ -78,7 +80,7 @@ class MortaliteController extends Controller
 
         return view('mortalites.edit', [
             'mortalite' => $mortalite,
-            'historique' => $this->historique($mortalite),
+            'historique' => $this->historiques->liste('mortalites', $mortalite->id),
         ]);
     }
 
@@ -90,35 +92,5 @@ class MortaliteController extends Controller
             'succes',
             $resultat->wasChanged() ? 'Mortalité corrigée.' : 'Aucune modification à enregistrer.'
         );
-    }
-
-    private function bandesEnCours(): Collection
-    {
-        return BandeElevage::where('statut', 'en_cours')
-            ->withSum('mortalites', 'quantite')
-            ->withSum('ventes', 'nombre_sujets')
-            ->orderBy('code')
-            ->get()
-            ->each(fn (BandeElevage $bande) => $bande->setAttribute('vivant', $this->effectifs->depuisCumuls($bande)));
-    }
-
-    private function historique(Mortalite $mortalite): Collection
-    {
-        return HistoriqueModification::with('user')
-            ->where('table_concernee', 'mortalites')
-            ->where('enregistrement_id', $mortalite->id)
-            ->orderByDesc('date_modification')
-            ->orderByDesc('id')
-            ->get()
-            ->map(fn (HistoriqueModification $entree) => [
-                'date' => $entree->date_modification,
-                'auteur' => $entree->user->nom,
-                'changements' => collect($entree->nouvelles_valeurs)
-                    ->filter(fn ($valeur, $champ) => ($entree->anciennes_valeurs[$champ] ?? null) !== $valeur)
-                    ->map(fn ($valeur, $champ) => [
-                        'avant' => $entree->anciennes_valeurs[$champ] ?? null,
-                        'apres' => $valeur,
-                    ]),
-            ]);
     }
 }

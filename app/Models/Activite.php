@@ -12,6 +12,14 @@ class Activite extends Model
     /** @use HasFactory<\Database\Factories\ActiviteFactory> */
     use HasFactory, AppartientAUneExploitation;
 
+    public const TYPES = [
+        'nettoyage' => 'Nettoyage',
+        'vaccination' => 'Vaccination',
+        'traitement' => 'Traitement',
+        'entretien' => 'Entretien',
+        'autre' => 'Autre',
+    ];
+
     protected $table = 'activites';
 
     protected $fillable = [

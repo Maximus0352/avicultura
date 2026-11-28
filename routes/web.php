@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\ActiviteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\BandeElevageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploitationController;
 use App\Http\Controllers\MonExploitationController;
 use App\Http\Controllers\MortaliteController;
+use App\Http\Controllers\PeseeController;
 use App\Http\Controllers\PoulaillerController;
 use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\UserController;
@@ -52,7 +54,13 @@ Route::middleware(['auth', 'actif'])->group(function () {
         Route::post('/bandes/{bande}/annuler', [BandeElevageController::class, 'annuler'])->name('bandes.annuler');
         Route::resource('mortalites', MortaliteController::class)
             ->parameters(['mortalites' => 'mortalite'])
-            ->only(['edit', 'update']);    
+            ->only(['edit', 'update']); 
+        Route::resource('pesees', PeseeController::class)
+            ->parameters(['pesees' => 'pesee'])
+            ->only(['edit', 'update']);
+        Route::resource('activites', ActiviteController::class)
+            ->parameters(['activites' => 'activite'])
+            ->only(['edit', 'update']);   
     });
 
     Route::middleware(['role:responsable,agent', 'exploitation.active'])->group(function () {
@@ -61,6 +69,12 @@ Route::middleware(['auth', 'actif'])->group(function () {
             ->only(['index', 'show']);
         Route::resource('mortalites', MortaliteController::class)
             ->parameters(['mortalites' => 'mortalite'])
+            ->only(['index', 'create', 'store']);
+        Route::resource('pesees', PeseeController::class)
+            ->parameters(['pesees' => 'pesee'])
+            ->only(['index', 'create', 'store']);
+        Route::resource('activites', ActiviteController::class)
+            ->parameters(['activites' => 'activite'])
             ->only(['index', 'create', 'store']);
     });
 });
