@@ -11,6 +11,24 @@ class Intrant extends Model
 {
     /** @use HasFactory<\Database\Factories\IntrantFactory> */
     use HasFactory, AppartientAUneExploitation;
+
+    public const CATEGORIES = [
+        'aliment' => 'Aliment',
+        'medicament' => 'Médicament',
+        'vaccin' => 'Vaccin',
+        'materiel' => 'Matériel',
+        'autre' => 'Autre',
+    ];
+
+    public const UNITES = [
+        'kg' => 'kg',
+        'g' => 'g',
+        'L' => 'L',
+        'mL' => 'mL',
+        'dose' => 'dose',
+        'sac' => 'sac',
+        'unite' => 'unité',
+    ];
     
     protected $table = 'intrants';
 
@@ -19,7 +37,6 @@ class Intrant extends Model
         'nom',
         'categorie',
         'unite',
-        'stock_actuel',
         'seuil_critique',
         'prix_unitaire',
         'actif',
@@ -48,5 +65,17 @@ class Intrant extends Model
     public function estAliment(): bool
     {
         return $this->categorie === 'aliment';
+    }
+
+    public function estCritique(): bool
+    {
+        return round((float) $this->stock_actuel * 1000) <= round((float) $this->seuil_critique * 1000);
+    }
+
+    public static function formater(string|int|float|null $valeur, int $decimales = 3): string
+    {
+        $texte = number_format((float) $valeur, $decimales, ',', ' ');
+
+        return str_contains($texte, ',') ? rtrim(rtrim($texte, '0'), ',') : $texte;
     }
 }

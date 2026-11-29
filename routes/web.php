@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\BandeElevageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploitationController;
+use App\Http\Controllers\IntrantController;
 use App\Http\Controllers\MonExploitationController;
 use App\Http\Controllers\MortaliteController;
 use App\Http\Controllers\PeseeController;
@@ -49,9 +50,11 @@ Route::middleware(['auth', 'actif'])->group(function () {
         Route::resource('bandes', BandeElevageController::class)
             ->parameters(['bandes' => 'bande'])
             ->only(['create', 'store', 'edit', 'update']);
+        
         Route::post('/bandes/{bande}/demarrer', [BandeElevageController::class, 'demarrer'])->name('bandes.demarrer');
         Route::post('/bandes/{bande}/terminer', [BandeElevageController::class, 'terminer'])->name('bandes.terminer');
         Route::post('/bandes/{bande}/annuler', [BandeElevageController::class, 'annuler'])->name('bandes.annuler');
+        
         Route::resource('mortalites', MortaliteController::class)
             ->parameters(['mortalites' => 'mortalite'])
             ->only(['edit', 'update']); 
@@ -60,7 +63,12 @@ Route::middleware(['auth', 'actif'])->group(function () {
             ->only(['edit', 'update']);
         Route::resource('activites', ActiviteController::class)
             ->parameters(['activites' => 'activite'])
-            ->only(['edit', 'update']);   
+            ->only(['edit', 'update']); 
+        Route::resource('intrants', IntrantController::class)
+            ->parameters(['intrants' => 'intrant'])
+            ->except(['show', 'destroy']);
+            
+        Route::patch('/intrants/{intrant}/statut', [IntrantController::class, 'basculer'])->name('intrants.statut');  
     });
 
     Route::middleware(['role:responsable,agent', 'exploitation.active'])->group(function () {

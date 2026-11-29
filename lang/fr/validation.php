@@ -61,5 +61,10 @@ return [
         'nombre_sujets' => 'nombre de sujets',
         'poids_moyen' => 'poids moyen',
         'date_activite' => 'date',
+        'categorie' => 'catégorie',
+        'unite' => 'unité',
+        'seuil_critique' => 'seuil critique',
+        'prix_unitaire' => 'prix unitaire',
+        'stock_initial' => 'stock initial',
     ],
 ];

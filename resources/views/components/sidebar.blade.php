@@ -13,7 +13,7 @@
             ['Poulaillers', 'poulaillers.index'],
             ['Productions', 'productions.index'],
             ['Bandes d\'élevage', 'bandes.index'],
-            ['Intrants et stocks', null],
+            ['Intrants et stocks', 'intrants.index'],
             ['Alimentation', null],
             ['Activités', 'activites.index'],
             ['Mortalités', 'mortalites.index'],
