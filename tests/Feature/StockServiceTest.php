@@ -201,7 +201,9 @@ class StockServiceTest extends TestCase
     public function test_un_intrant_d_une_autre_ferme_est_introuvable(): void
     {
         $autre = Exploitation::factory()->create();
-        $etranger = Intrant::factory()->create(['exploitation_id' => $autre->id, 'stock_actuel' => 500]);
+        $etranger = Intrant::withoutEvents(
+            fn () => Intrant::factory()->create(['exploitation_id' => $autre->id, 'stock_actuel' => 500])
+        );
 
         $this->refuse(fn () => $this->service->sortie($this->responsable, $etranger, 10), 'intrant_id');
         $this->refuse(fn () => $this->service->entree($this->responsable, $etranger, 10), 'intrant_id');
