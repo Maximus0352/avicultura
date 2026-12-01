@@ -12,7 +12,9 @@
 @section('contenu')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Intrants et stocks</h1>
-    <a href="{{ route('intrants.create') }}" class="btn btn-primary">Nouvel intrant</a>
+    @can('create', \App\Models\Intrant::class)
+        <a href="{{ route('intrants.create') }}" class="btn btn-primary">Nouvel intrant</a>
+    @endcan
 </div>
 
 <form method="GET" action="{{ route('intrants.index') }}" class="row g-2 mb-3">
@@ -79,15 +81,18 @@
                             </span>
                         </td>
                         <td class="text-end">
-                            <a href="{{ route('intrants.edit', $intrant) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
-                            <form method="POST" action="{{ route('intrants.statut', $intrant) }}" class="d-inline"
-                                  onsubmit="return confirm('Confirmer le changement de statut ?')">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                    {{ $intrant->actif ? 'Désactiver' : 'Activer' }}
-                                </button>
-                            </form>
+                            <a href="{{ route('intrants.show', $intrant) }}" class="btn btn-sm btn-outline-secondary">Voir</a>
+                            @can('update', $intrant)
+                                <a href="{{ route('intrants.edit', $intrant) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="POST" action="{{ route('intrants.statut', $intrant) }}" class="d-inline"
+                                      onsubmit="return confirm('Confirmer le changement de statut ?')">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        {{ $intrant->actif ? 'Désactiver' : 'Activer' }}
+                                    </button>
+                                </form>
+                            @endcan
                         </td>
                     </tr>
                 @empty

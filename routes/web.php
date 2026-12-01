@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExploitationController;
 use App\Http\Controllers\IntrantController;
 use App\Http\Controllers\MonExploitationController;
+use App\Http\Controllers\MouvementStockController;
 use App\Http\Controllers\MortaliteController;
 use App\Http\Controllers\PeseeController;
 use App\Http\Controllers\PoulaillerController;
@@ -66,7 +67,7 @@ Route::middleware(['auth', 'actif'])->group(function () {
             ->only(['edit', 'update']); 
         Route::resource('intrants', IntrantController::class)
             ->parameters(['intrants' => 'intrant'])
-            ->except(['show', 'destroy']);
+            ->only(['create', 'store', 'edit', 'update']);
             
         Route::patch('/intrants/{intrant}/statut', [IntrantController::class, 'basculer'])->name('intrants.statut');  
     });
@@ -84,5 +85,10 @@ Route::middleware(['auth', 'actif'])->group(function () {
         Route::resource('activites', ActiviteController::class)
             ->parameters(['activites' => 'activite'])
             ->only(['index', 'create', 'store']);
+        Route::resource('intrants', IntrantController::class)
+            ->parameters(['intrants' => 'intrant'])
+            ->only(['index', 'show']);
+            
+        Route::post('/intrants/{intrant}/mouvements', [MouvementStockController::class, 'store'])->name('intrants.mouvements.store');
     });
 });

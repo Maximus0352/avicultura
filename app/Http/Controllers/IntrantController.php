@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreIntrantRequest;
 use App\Http\Requests\UpdateIntrantRequest;
 use App\Models\Intrant;
+use App\Models\MouvementStock;
 use App\Services\IntrantService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,24 @@ class IntrantController extends Controller
             ->withQueryString();
 
         return view('intrants.index', compact('intrants'));
+    }
+
+    public function show(Request $request, Intrant $intrant): View
+    {
+        Gate::authorize('view', $intrant);
+
+        $mouvements = $intrant->mouvements()
+            ->with('user')
+            ->when(
+                array_key_exists((string) $request->query('type'), MouvementStock::TYPES),
+                fn ($requete) => $requete->where('type', $request->query('type'))
+            )
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('intrants.show', compact('intrant', 'mouvements'));
     }
 
     public function create(): View

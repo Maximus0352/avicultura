@@ -96,14 +96,21 @@ class IntrantTest extends TestCase
         $this->assertDatabaseCount('intrants', 0);
     }
 
-    public function test_un_agent_et_un_admin_n_ont_pas_acces(): void
+    public function test_un_agent_consulte_sans_pouvoir_gerer_et_un_admin_n_a_pas_acces(): void
     {
-        $this->actingAs($this->agent)->get('/intrants')->assertForbidden();
+        $intrant = $this->intrant();
+
+        $this->actingAs($this->agent);
+
+        $this->get('/intrants')->assertOk();
+        $this->get('/intrants/creer')->assertForbidden();
         $this->post('/intrants', $this->donnees())->assertForbidden();
+        $this->get("/intrants/{$intrant->id}/modifier")->assertForbidden();
+        $this->patch("/intrants/{$intrant->id}/statut")->assertForbidden();
 
         $this->actingAs(User::factory()->admin()->create())->get('/intrants')->assertForbidden();
 
-        $this->assertDatabaseCount('intrants', 0);
+        $this->assertDatabaseCount('intrants', 1);
     }
 
     public function test_un_intrant_d_une_autre_ferme_est_introuvable(): void

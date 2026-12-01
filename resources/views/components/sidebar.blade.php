@@ -29,7 +29,7 @@
             ['Activités', 'activites.index'],
             ['Mortalités', 'mortalites.index'],
             ['Pesées', 'pesees.index'],
-            ['Stocks', null],
+            ['Stocks', 'intrants.index'],
             ['Alertes', null],
         ],
     };
