@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\StockModifie;
 use App\Models\Intrant;
 use App\Models\User;
 use Illuminate\Support\Arr;
@@ -30,6 +31,8 @@ class IntrantService
 
             if ($initial !== null && (float) $initial > 0) {
                 $this->stock->entree($acteur, $intrant, $initial, 'Stock initial');
+            } else {
+                StockModifie::dispatch($intrant->id);
             }
 
             return $intrant->refresh();
@@ -46,6 +49,8 @@ class IntrantService
             }
 
             $courant->update($donnees);
+
+            StockModifie::dispatch($courant->id);
 
             return $courant;
         });

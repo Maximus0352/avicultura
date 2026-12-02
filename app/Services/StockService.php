@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\StockModifie;
 use App\Models\Intrant;
 use App\Models\MouvementStock;
 use App\Models\User;
@@ -80,7 +81,7 @@ class StockService
 
             DB::update('update intrants set stock_actuel = stock_actuel + ? where id = ?', [$variation, $intrant->id]);
 
-            return MouvementStock::create([
+            $mouvement = MouvementStock::create([
                 'exploitation_id' => $acteur->exploitation_id,
                 'intrant_id' => $intrant->id,
                 'user_id' => $acteur->id,
@@ -90,6 +91,10 @@ class StockService
                 'motif' => $motif,
                 'distribution_id' => $distributionId,
             ]);
+
+            StockModifie::dispatch($intrant->id);
+
+            return $mouvement;
         });
     }
 

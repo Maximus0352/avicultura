@@ -20,7 +20,7 @@
             ['Pesées', 'pesees.index'],
             ['Ventes', null],
             ['Finances', null],
-            ['Alertes', null],
+            ['Alertes', 'alertes.index'],
         ],
         'agent' => [
             ['Tableau de bord', 'dashboard'],
@@ -30,7 +30,7 @@
             ['Mortalités', 'mortalites.index'],
             ['Pesées', 'pesees.index'],
             ['Stocks', 'intrants.index'],
-            ['Alertes', null],
+            ['Alertes', 'alertes.index'],
         ],
     };
 @endphp

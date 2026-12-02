@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActiviteController;
+use App\Http\Controllers\AlerteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\BandeElevageController;
 use App\Http\Controllers\DashboardController;
@@ -71,6 +72,7 @@ Route::middleware(['auth', 'actif'])->group(function () {
             ->only(['create', 'store', 'edit', 'update']);
             
         Route::patch('/intrants/{intrant}/statut', [IntrantController::class, 'basculer'])->name('intrants.statut');  
+        Route::patch('/alertes/{alerte}/lue', [AlerteController::class, 'lue'])->name('alertes.lue');
     });
 
     Route::middleware(['role:responsable,agent', 'exploitation.active'])->group(function () {
@@ -94,5 +96,7 @@ Route::middleware(['auth', 'actif'])->group(function () {
         
         Route::resource('distributions', DistributionAlimentController::class)
             ->only(['index', 'create', 'store']);
+
+        Route::get('/alertes', [AlerteController::class, 'index'])->name('alertes.index');
     });
 });
