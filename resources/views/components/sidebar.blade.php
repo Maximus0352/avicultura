@@ -14,7 +14,7 @@
             ['Productions', 'productions.index'],
             ['Bandes d\'élevage', 'bandes.index'],
             ['Intrants et stocks', 'intrants.index'],
-            ['Alimentation', null],
+            ['Alimentation', 'distributions.index'],
             ['Activités', 'activites.index'],
             ['Mortalités', 'mortalites.index'],
             ['Pesées', 'pesees.index'],
@@ -25,7 +25,7 @@
         'agent' => [
             ['Tableau de bord', 'dashboard'],
             ['Bandes d\'élevage', 'bandes.index'],
-            ['Alimentation', null],
+            ['Alimentation', 'distributions.index'],
             ['Activités', 'activites.index'],
             ['Mortalités', 'mortalites.index'],
             ['Pesées', 'pesees.index'],

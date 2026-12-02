@@ -66,5 +66,7 @@ return [
         'seuil_critique' => 'seuil critique',
         'prix_unitaire' => 'prix unitaire',
         'stock_initial' => 'stock initial',
+        'intrant_id' => 'intrant',
+        'date_distribution' => 'date',
     ],
 ];

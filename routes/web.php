@@ -4,6 +4,7 @@ use App\Http\Controllers\ActiviteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\BandeElevageController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DistributionAlimentController;
 use App\Http\Controllers\ExploitationController;
 use App\Http\Controllers\IntrantController;
 use App\Http\Controllers\MonExploitationController;
@@ -90,5 +91,8 @@ Route::middleware(['auth', 'actif'])->group(function () {
             ->only(['index', 'show']);
             
         Route::post('/intrants/{intrant}/mouvements', [MouvementStockController::class, 'store'])->name('intrants.mouvements.store');
+        
+        Route::resource('distributions', DistributionAlimentController::class)
+            ->only(['index', 'create', 'store']);
     });
 });
