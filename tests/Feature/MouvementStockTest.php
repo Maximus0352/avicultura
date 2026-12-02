@@ -154,10 +154,12 @@ class MouvementStockTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create());
 
-        $this->get("/intrants/{$intrant->id}")->assertForbidden();
-        $this->post($this->url($intrant), ['type' => 'entree', 'quantite' => 5])->assertForbidden();
+        $this->get('/intrants')->assertForbidden();
+        $this->get("/intrants/{$intrant->id}")->assertNotFound();
+        $this->post($this->url($intrant), ['type' => 'entree', 'quantite' => 5])->assertNotFound();
 
         $this->assertDatabaseCount('mouvements_stock', 0);
+        $this->assertSame('100.000', $intrant->fresh()->stock_actuel);
     }
 
     public function test_un_intrant_d_une_autre_ferme_est_introuvable(): void
