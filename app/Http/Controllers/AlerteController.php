@@ -19,10 +19,10 @@ class AlerteController extends Controller
     {
         Gate::authorize('viewAny', Alerte::class);
 
-        $statut = $request->query('statut', 'actives');
+        $statut = $request->query('statut', 'toutes');
 
         if (! in_array($statut, ['actives', 'non_lue', 'lue', 'resolue', 'toutes'], true)) {
-            $statut = 'actives';
+            $statut = 'toutes';
         }
 
         $tri = in_array($request->query('tri'), ['date_alerte', 'statut'], true)

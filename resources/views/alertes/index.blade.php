@@ -4,11 +4,11 @@
 
 @php
     $libelles = [
+        'toutes' => 'Toutes',
         'actives' => 'Actives (non lues et lues)',
         'non_lue' => 'Non lues',
         'lue' => 'Lues',
         'resolue' => 'Résolues',
-        'toutes' => 'Toutes',
     ];
     $badges = [
         'non_lue' => ['bg-danger', 'Non lue'],
@@ -53,7 +53,7 @@
             </thead>
             <tbody>
                 @forelse ($alertes as $alerte)
-                    <tr>
+                    <tr class="{{ $alerte->statut === 'resolue' ? 'table-light text-secondary' : '' }}">
                         <td>{{ $alerte->date_alerte->format('d/m/Y H:i') }}</td>
                         <td>
                             @if ($alerte->intrant)

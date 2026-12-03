@@ -291,7 +291,7 @@ class AlerteTest extends TestCase
         $this->assertContains('Stock critique : Mais concasse (20 kg, seuil 50 kg)', $mail->introLines);
     }
 
-    public function test_la_liste_affiche_les_alertes_actives_par_defaut_et_se_filtre(): void
+    public function test_la_liste_affiche_toutes_les_alertes_par_defaut_et_se_filtre(): void
     {
         $this->alerte(['message' => 'Alerte active A']);
         $this->alerte(['message' => 'Alerte lue C', 'statut' => 'lue']);
@@ -309,21 +309,37 @@ class AlerteTest extends TestCase
             ->assertOk()
             ->assertSee('Alerte active A')
             ->assertSee('Alerte lue C')
-            ->assertDontSee('Alerte resolue B')
+            ->assertSee('Alerte resolue B')
             ->assertDontSee('Alerte etrangere');
+
+        $this->get('/alertes?statut=actives')
+            ->assertOk()
+            ->assertSee('Alerte active A')
+            ->assertSee('Alerte lue C')
+            ->assertDontSee('Alerte resolue B');
 
         $this->get('/alertes?statut=resolue')
             ->assertOk()
             ->assertSee('Alerte resolue B')
             ->assertDontSee('Alerte active A');
 
-        $this->get('/alertes?statut=toutes')
+        $this->get('/alertes?statut=nimporte')
             ->assertOk()
             ->assertSee('Alerte active A')
-            ->assertSee('Alerte resolue B')
-            ->assertDontSee('Alerte etrangere');
+            ->assertSee('Alerte resolue B');
+    }
 
-        $this->get('/alertes?statut=nimporte')->assertOk()->assertSee('Alerte active A');
+    public function test_une_alerte_resolue_par_une_entree_reste_visible_dans_la_liste(): void
+    {
+        $this->actingAs($this->responsable);
+
+        $this->stock->sortie($this->responsable, $this->intrant, 20);
+        $this->stock->entree($this->responsable, $this->intrant, 100);
+
+        $this->get('/alertes')
+            ->assertOk()
+            ->assertSee('Mais concasse')
+            ->assertSee('Résolue');
     }
 
     public function test_un_agent_consulte_les_alertes_sans_pouvoir_les_marquer(): void
