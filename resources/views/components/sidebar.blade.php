@@ -18,7 +18,7 @@
             ['Activités', 'activites.index'],
             ['Mortalités', 'mortalites.index'],
             ['Pesées', 'pesees.index'],
-            ['Ventes', null],
+            ['Ventes', 'ventes.index'],
             ['Finances', null],
             ['Alertes', 'alertes.index'],
         ],

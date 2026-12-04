@@ -15,6 +15,7 @@ use App\Http\Controllers\PeseeController;
 use App\Http\Controllers\PoulaillerController;
 use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VenteController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/tableau-de-bord');
@@ -73,6 +74,8 @@ Route::middleware(['auth', 'actif'])->group(function () {
             
         Route::patch('/intrants/{intrant}/statut', [IntrantController::class, 'basculer'])->name('intrants.statut');  
         Route::patch('/alertes/{alerte}/lue', [AlerteController::class, 'lue'])->name('alertes.lue');
+        
+        Route::resource('ventes', VenteController::class)->only(['index', 'create', 'store']);
     });
 
     Route::middleware(['role:responsable,agent', 'exploitation.active'])->group(function () {
