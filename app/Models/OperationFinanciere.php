@@ -12,6 +12,21 @@ class OperationFinanciere extends Model
     /** @use HasFactory<\Database\Factories\OperationFinanciereFactory> */
     use HasFactory, AppartientAUneExploitation;
 
+    public const CATEGORIES_DEPENSE = [
+        'aliment' => 'Aliment',
+        'medicament' => 'Médicament',
+        'vaccin' => 'Vaccin',
+        'main_oeuvre' => 'Main d\'œuvre',
+        'energie' => 'Énergie',
+        'transport' => 'Transport',
+        'autre' => 'Autre',
+    ];
+
+    public const CATEGORIES_RECETTE = [
+        'vente_volailles' => 'Vente de volailles',
+        'autre' => 'Autre',
+    ];
+
     protected $table = 'operations_financieres';
 
     protected $fillable = [

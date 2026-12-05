@@ -68,5 +68,8 @@ return [
         'stock_initial' => 'stock initial',
         'intrant_id' => 'intrant',
         'date_distribution' => 'date',
+        'montant' => 'montant',
+        'date_operation' => 'date',
+        'activite_id' => 'activité',
     ],
 ];

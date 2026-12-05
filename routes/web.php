@@ -11,6 +11,7 @@ use App\Http\Controllers\IntrantController;
 use App\Http\Controllers\MonExploitationController;
 use App\Http\Controllers\MouvementStockController;
 use App\Http\Controllers\MortaliteController;
+use App\Http\Controllers\OperationFinanciereController;
 use App\Http\Controllers\PeseeController;
 use App\Http\Controllers\PoulaillerController;
 use App\Http\Controllers\ProductionController;
@@ -76,6 +77,7 @@ Route::middleware(['auth', 'actif'])->group(function () {
         Route::patch('/alertes/{alerte}/lue', [AlerteController::class, 'lue'])->name('alertes.lue');
         
         Route::resource('ventes', VenteController::class)->only(['index', 'create', 'store']);
+        Route::resource('finances', OperationFinanciereController::class)->only(['index', 'create', 'store']);
     });
 
     Route::middleware(['role:responsable,agent', 'exploitation.active'])->group(function () {

@@ -19,7 +19,7 @@
             ['Mortalités', 'mortalites.index'],
             ['Pesées', 'pesees.index'],
             ['Ventes', 'ventes.index'],
-            ['Finances', null],
+            ['Finances', 'finances.index'],
             ['Alertes', 'alertes.index'],
         ],
         'agent' => [
