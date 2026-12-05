@@ -32,7 +32,7 @@ class StoreOperationRequest extends FormRequest
                 'nullable', 'integer',
                 Rule::exists('bandes_elevage', 'id')
                     ->where('exploitation_id', $ferme)
-                    ->where('statut', '<>', 'annulee'),
+                    ->whereNot('statut', 'annulee'),
             ],
             'activite_id' => [
                 'nullable', 'integer',
