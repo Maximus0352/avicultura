@@ -103,13 +103,13 @@ class DashboardTest extends TestCase
 
     public function test_le_cache_d_une_ferme_n_est_pas_invalide_par_une_autre(): void
     {
-        $this->actingAs($this->responsable)->get('/tableau-de-bord');
         $versionAvant = \App\Services\DashboardCache::version($this->ferme->id);
 
         $autre = Exploitation::factory()->create();
         BandeElevage::factory()->create(['exploitation_id' => $autre->id, 'statut' => 'en_cours']);
 
         $this->assertSame($versionAvant, \App\Services\DashboardCache::version($this->ferme->id));
+        $this->assertNotSame('0', \App\Services\DashboardCache::version($autre->id));
     }
 
     public function test_l_agent_voit_son_tableau_sans_donnees_financieres(): void
