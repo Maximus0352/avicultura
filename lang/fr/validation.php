@@ -71,5 +71,7 @@ return [
         'montant' => 'montant',
         'date_operation' => 'date',
         'activite_id' => 'activité',
+        'contenu_observation' => 'observation',
+        'date_observation' => 'date',
     ],
 ];

@@ -11,6 +11,7 @@ use App\Http\Controllers\IntrantController;
 use App\Http\Controllers\MonExploitationController;
 use App\Http\Controllers\MouvementStockController;
 use App\Http\Controllers\MortaliteController;
+use App\Http\Controllers\ObservationSanitaireController;
 use App\Http\Controllers\OperationFinanciereController;
 use App\Http\Controllers\PeseeController;
 use App\Http\Controllers\PoulaillerController;
@@ -103,5 +104,8 @@ Route::middleware(['auth', 'actif'])->group(function () {
             ->only(['index', 'create', 'store']);
 
         Route::get('/alertes', [AlerteController::class, 'index'])->name('alertes.index');
+        
+        Route::resource('observations', ObservationSanitaireController::class)
+            ->only(['index', 'create', 'store', 'show']);    
     });
 });
