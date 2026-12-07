@@ -1,0 +1,38 @@
+[
+  {
+    "age_jours": 7,
+    "taux_remplissage": 0.75,
+    "mortalite_cumulee_pct": 1.0,
+    "poids_predit": 0.05612111645561292
+  },
+  {
+    "age_jours": 14,
+    "taux_remplissage": 0.6,
+    "mortalite_cumulee_pct": 2.0,
+    "poids_predit": 0.23469071560210136
+  },
+  {
+    "age_jours": 28,
+    "taux_remplissage": 0.75,
+    "mortalite_cumulee_pct": 3.0,
+    "poids_predit": 1.4671409874268495
+  },
+  {
+    "age_jours": 35,
+    "taux_remplissage": 0.9,
+    "mortalite_cumulee_pct": 4.0,
+    "poids_predit": 2.2160911618849335
+  },
+  {
+    "age_jours": 42,
+    "taux_remplissage": 0.75,
+    "mortalite_cumulee_pct": 3.5,
+    "poids_predit": 2.8710615057033397
+  },
+  {
+    "age_jours": 49,
+    "taux_remplissage": 0.5,
+    "mortalite_cumulee_pct": 6.0,
+    "poids_predit": 3.370295959200447
+  }
+]

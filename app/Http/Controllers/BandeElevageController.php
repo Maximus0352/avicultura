@@ -10,6 +10,7 @@ use App\Models\Poulailler;
 use App\Models\Production;
 use App\Services\BandeElevageService;
 use App\Services\EffectifService;
+use App\Services\PredictionPoidsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,8 +19,11 @@ use Illuminate\View\View;
 
 class BandeElevageController extends Controller
 {
-    public function __construct(private BandeElevageService $service, private EffectifService $effectifs)
-    {
+    public function __construct(
+        private BandeElevageService $service,
+        private EffectifService $effectifs,
+        private PredictionPoidsService $predictions
+    ) {
     }
 
     public function index(Request $request): View
@@ -63,7 +67,11 @@ class BandeElevageController extends Controller
         $bande->load(['poulailler', 'production']);
         $effectifVivant = $this->effectifs->vivant($bande);
 
-        return view('bandes.show', compact('bande', 'effectifVivant'));
+        return view('bandes.show', [
+            'bande' => $bande,
+            'effectifVivant' => $effectifVivant,
+            'prediction' => $this->predictions->pourBande($bande),
+        ]);
     }
 
     public function create(): View

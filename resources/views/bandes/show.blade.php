@@ -76,4 +76,70 @@
         @endcan
     </div>
 </div>
+
+@if ($prediction)
+    <div class="card mt-3">
+        <div class="card-body">
+            <h2 class="h5">Poids moyen : réel et prévu (modèle de régression)</h2>
+            @if ($prediction['retard'])
+                <div class="alert alert-warning">Croissance en retard sur le modèle : la dernière pesée est inférieure de plus de 10 % au poids prévu.</div>
+            @endif
+            @if ($prediction['futur'])
+                <p>
+                    Poids attendu aujourd'hui (jour {{ $prediction['futur']['age'] }}) :
+                    <strong>{{ number_format($prediction['futur']['maintenant'], 3, ',', ' ') }} kg</strong>
+                    @if ($prediction['futur']['dans_7_jours'] !== null)
+                        ; dans 7 jours : <strong>{{ number_format($prediction['futur']['dans_7_jours'], 3, ',', ' ') }} kg</strong>
+                    @endif
+                </p>
+            @endif
+            <canvas id="graphique-poids" height="110"></canvas>
+            <div class="table-responsive mt-3">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Date</th><th>Âge (jours)</th><th class="text-end">Réel</th><th class="text-end">Prévu</th><th class="text-end">Écart</th></tr></thead>
+                    <tbody>
+                        @forelse ($prediction['lignes'] as $ligne)
+                            <tr>
+                                <td>{{ $ligne['date']->format('d/m/Y') }}</td>
+                                <td>{{ $ligne['age'] }}</td>
+                                <td class="text-end">{{ number_format($ligne['reel'], 3, ',', ' ') }} kg</td>
+                                <td class="text-end">{{ $ligne['predit'] !== null ? number_format($ligne['predit'], 3, ',', ' ') . ' kg' : '-' }}</td>
+                                <td class="text-end">{{ $ligne['ecart'] !== null ? number_format($ligne['ecart'], 1, ',', ' ') . ' %' : '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-secondary">Aucune pesée enregistrée.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-secondary small mt-3 mb-0">
+                Modèle entraîné sur données synthétiques : R² de test {{ number_format($prediction['metriques']['r2_test'], 3, ',', ' ') }},
+                erreur moyenne {{ number_format($prediction['metriques']['mae_test'], 3, ',', ' ') }} kg. Indicatif, hors plage d'âge d'entraînement : non calculé.
+            </p>
+        </div>
+    </div>
+    <script src="{{ asset('vendor/chartjs/chart.umd.js') }}"></script>
+    <script>
+        new Chart(document.getElementById('graphique-poids'), {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    {
+                        label: 'Prévu',
+                        showLine: true,
+                        pointRadius: 0,
+                        borderColor: '#E0A526',
+                        data: @json(collect($prediction['courbe']['ages'])->map(fn ($age, $i) => ['x' => $age, 'y' => $prediction['courbe']['poids'][$i]])->values())
+                    },
+                    {
+                        label: 'Réel',
+                        backgroundColor: '#2F6B3A',
+                        data: @json(collect($prediction['lignes'])->map(fn ($ligne) => ['x' => $ligne['age'], 'y' => $ligne['reel']])->values())
+                    }
+                ]
+            },
+            options: { scales: { x: { title: { display: true, text: 'Âge (jours)' } }, y: { title: { display: true, text: 'Poids moyen (kg)' }, beginAtZero: true } } }
+        });
+    </script>
+@endif
 @endsection
