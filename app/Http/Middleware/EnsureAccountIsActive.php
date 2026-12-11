@@ -20,6 +20,11 @@ class EnsureAccountIsActive
         $user = $request->user();
 
         if ($user && ! $user->actif) {
+            
+            if ($request->expectsJson() || $request->is('api/*')) {
+                abort(403, 'Compte désactivé.');
+            }
+
             Log::warning('Session fermee pour compte desactive', ['user_id' => $user->id]);
 
             Auth::logout();
