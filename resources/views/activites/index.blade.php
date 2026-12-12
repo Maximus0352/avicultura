@@ -78,9 +78,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Aucune activité trouvée.</td>
-                    </tr>
+                    <td colspan="6"><x-vide message="Aucune activité trouvée." icone="clipboard-check" :lien="route('activites.create')" libelle="Enregistrer une activité" /></td>
                 @endforelse
             </tbody>
         </table>

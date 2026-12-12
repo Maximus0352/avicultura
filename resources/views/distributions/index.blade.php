@@ -74,9 +74,7 @@
                         <td>{{ \Illuminate\Support\Str::limit($distribution->observation, 50) ?: '-' }}</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Aucune distribution trouvée.</td>
-                    </tr>
+                    <td colspan="6"><x-vide message="Aucune distribution trouvée." icone="basket" :lien="route('distributions.create')" libelle="Enregistrer une distribution" /></td>
                 @endforelse
             </tbody>
         </table>

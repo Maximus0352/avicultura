@@ -78,9 +78,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Aucune alerte trouvée.</td>
-                    </tr>
+                    <td colspan="6"><x-vide message="Aucune alerte trouvée." icone="bell-slash" /></td>
                 @endforelse
             </tbody>
         </table>

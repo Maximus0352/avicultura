@@ -115,9 +115,7 @@
                         <td>{{ $mouvement->user->nom }}</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5" class="text-center text-secondary py-4">Aucun mouvement enregistré.</td>
-                    </tr>
+                    <td colspan="5"><x-vide message="Aucun mouvement enregistré." icone="arrow-left-right" /></td>
                 @endforelse
             </tbody>
         </table>

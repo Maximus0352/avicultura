@@ -96,9 +96,13 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="7" class="text-center text-secondary py-4">Aucun intrant trouvé.</td>
-                    </tr>
+                    <td colspan="7">
+                        @can('create', \App\Models\Intrant::class)
+                            <x-vide message="Aucun intrant trouvé." icone="box-seam" :lien="route('intrants.create')" libelle="Nouvel intrant" />
+                        @else
+                            <x-vide message="Aucun intrant trouvé." icone="box-seam" />
+                        @endcan
+                    </td>
                 @endforelse
             </tbody>
         </table>

@@ -78,9 +78,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Aucune mortalité trouvée.</td>
-                    </tr>
+                    <td colspan="6"><x-vide message="Aucune mortalité trouvée." icone="heart-pulse" :lien="route('mortalites.create')" libelle="Enregistrer une mortalité" /></td>
                 @endforelse
             </tbody>
         </table>

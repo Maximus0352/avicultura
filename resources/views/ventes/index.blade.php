@@ -58,8 +58,7 @@
                         <td>{{ $vente->user->nom }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-secondary py-4">Aucune vente trouvée.</td></tr>
-                @endforelse
+                    <tr><td colspan="5"><x-vide message="Aucune vente trouvée." icone="cash-coin" :lien="route('ventes.create')" libelle="Enregistrer une vente" /></td></tr>                @endforelse
             </tbody>
         </table>
     </div>

@@ -70,9 +70,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Aucune pesée trouvée.</td>
-                    </tr>
+                    <td colspan="6"><x-vide message="Aucune pesée trouvée." icone="speedometer" :lien="route('pesees.create')" libelle="Enregistrer une pesée" /></td>
                 @endforelse
             </tbody>
         </table>

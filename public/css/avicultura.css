@@ -129,3 +129,10 @@ a { color: var(--av-vert); }
     body.menu-ouvert .av-sidebar { display: block; }
     .av-contenu { padding-left: 1rem !important; padding-right: 1rem !important; }
 }
+.av-panneau-marque { background: linear-gradient(135deg, #2F6B3A 0%, #1f4a28 100%); position: relative; overflow: hidden; }
+.av-panneau-marque::after { content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; right: -140px; bottom: -140px; background: rgba(224,165,38,.22); }
+.av-panneau-marque > div { position: relative; z-index: 1; }
+.av-formulaire-connexion { max-width: 380px; padding: 0 1rem; }
+.av-formulaire-connexion .btn-primary { padding: .65rem; font-weight: 600; }
+.av-vide { text-align: center; padding: 2.5rem 1rem; color: #6c7a6f; }
+.av-vide i { font-size: 2.2rem; display: block; margin-bottom: .5rem; color: var(--av-ambre); }

@@ -78,7 +78,7 @@
                         <td>{{ \Illuminate\Support\Str::limit($operation->description, 50) ?: '-' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-secondary py-4">Aucune opération trouvée.</td></tr>
+                    <tr><td colspan="6"><x-vide message="Aucune opération trouvée." icone="graph-up-arrow" :lien="route('finances.create')" libelle="Enregistrer une opération" /></td></tr>
                 @endforelse
             </tbody>
         </table>

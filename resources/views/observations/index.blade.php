@@ -43,7 +43,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-secondary py-4">Aucune observation.</td></tr>
+                    <tr><td colspan="5"><x-vide message="Aucune observation." icone="file-earmark-lock" :lien="route('observations.create')" libelle="Enregistrer une observation" /></td></tr>
                 @endforelse
             </tbody>
         </table>
