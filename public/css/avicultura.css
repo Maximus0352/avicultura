@@ -101,3 +101,31 @@
         border-bottom: 1px solid rgba(36, 48, 38, 0.12);
     }
 }
+
+:root { --av-vert: #2F6B3A; --av-ambre: #E0A526; --av-fond: #F6F4EE; --av-texte: #243026; }
+body { background: var(--av-fond); color: var(--av-texte); }
+.card { border: 0; border-radius: .75rem; box-shadow: 0 1px 3px rgba(36,48,38,.12); }
+.card-header { background: transparent; font-weight: 600; }
+.btn-primary { background: var(--av-vert); border-color: var(--av-vert); }
+.btn-primary:hover, .btn-primary:focus { background: #245530; border-color: #245530; }
+.btn-outline-primary { color: var(--av-vert); border-color: var(--av-vert); }
+.btn-outline-primary:hover { background: var(--av-vert); border-color: var(--av-vert); }
+a { color: var(--av-vert); }
+.table > thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #5b6b5e; background: #fbfaf6; }
+.table-hover > tbody > tr:hover > * { background: #f1efe6; }
+.form-control:focus, .form-select:focus { border-color: var(--av-vert); box-shadow: 0 0 0 .2rem rgba(47,107,58,.2); }
+.av-sidebar .nav-link { display: flex; align-items: center; gap: .6rem; padding: .6rem 1rem; border-radius: .5rem; margin: .1rem .5rem; color: var(--av-texte); }
+.av-sidebar .nav-link:hover:not(.disabled) { background: rgba(47,107,58,.1); }
+.av-sidebar .nav-link.active { background: var(--av-vert); color: #fff; font-weight: 600; }
+.av-sidebar .nav-link.disabled { opacity: .45; }
+.av-sidebar .nav-link i { width: 1.25rem; text-align: center; }
+.av-bouton-menu { display: none; background: none; border: 0; color: #fff; font-size: 1.6rem; line-height: 1; }
+.alert { border: 0; border-left: 4px solid; }
+.alert-success { border-left-color: var(--av-vert); }
+.alert-danger { border-left-color: #C0392B; }
+@media (max-width: 991.98px) {
+    .av-bouton-menu { display: inline-block; }
+    .av-sidebar { display: none; position: fixed; top: 56px; left: 0; bottom: 0; width: 260px; z-index: 1030; background: #fff; box-shadow: 4px 0 12px rgba(0,0,0,.2); overflow-y: auto; padding-top: .5rem; }
+    body.menu-ouvert .av-sidebar { display: block; }
+    .av-contenu { padding-left: 1rem !important; padding-right: 1rem !important; }
+}

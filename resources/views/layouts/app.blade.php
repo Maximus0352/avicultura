@@ -6,6 +6,7 @@
     <title>@yield('titre', 'Avicultura')</title>
     <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('css/avicultura.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
 </head>
 <body>
     <nav class="navbar av-barre">
@@ -34,5 +35,6 @@
         </main>
     </div>
     <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/avicultura.js') }}"></script>
 </body>
 </html>
