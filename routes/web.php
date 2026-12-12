@@ -16,6 +16,7 @@ use App\Http\Controllers\OperationFinanciereController;
 use App\Http\Controllers\PeseeController;
 use App\Http\Controllers\PoulaillerController;
 use App\Http\Controllers\ProductionController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VenteController;
 use Illuminate\Support\Facades\Route;
@@ -108,4 +109,13 @@ Route::middleware(['auth', 'actif'])->group(function () {
         Route::resource('observations', ObservationSanitaireController::class)
             ->only(['index', 'create', 'store', 'show']);    
     });
+});
+
+Route::middleware(['auth', 'actif'])->group(function () {
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/mot-de-passe', [ProfilController::class, 'motDePasse'])->name('profil.mot-de-passe');
+    Route::post('/profil/photo', [ProfilController::class, 'enregistrerPhoto'])->name('profil.photo.store');
+    Route::delete('/profil/photo', [ProfilController::class, 'supprimerPhoto'])->name('profil.photo.destroy');
+    Route::get('/photos/{user}', [ProfilController::class, 'photo'])->name('profil.photo');
 });

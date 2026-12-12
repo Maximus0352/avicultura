@@ -12,10 +12,13 @@
         <div class="container-fluid">
             <a class="navbar-brand fw-bold text-white" href="{{ route('dashboard') }}">Avicultura</a>
             <div class="d-flex align-items-center gap-3">
-                <div class="text-end text-white lh-sm">
-                    <div class="fw-semibold">{{ auth()->user()->nom }}</div>
-                    <small>{{ auth()->user()->libelleRole() }}</small>
-                </div>
+                <a href="{{ route('profil.edit') }}" class="d-flex align-items-center gap-2 text-white text-decoration-none">
+                    <x-avatar :user="auth()->user()" :taille="36" />
+                    <div class="text-end lh-sm">
+                        <div class="fw-semibold">{{ auth()->user()->nom }}</div>
+                        <small>{{ ucfirst(auth()->user()->role) }}</small>
+                    </div>
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>

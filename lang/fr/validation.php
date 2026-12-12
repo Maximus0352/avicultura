@@ -73,5 +73,8 @@ return [
         'activite_id' => 'activité',
         'contenu_observation' => 'observation',
         'date_observation' => 'date',
+        'current_password' => 'mot de passe actuel',
+        'password' => 'mot de passe',
+        'photo' => 'photo',
     ],
 ];
