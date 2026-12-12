@@ -56,7 +56,7 @@ class RsaService
             ]
         );
         $processus->setInput(json_encode($donnees ?: new \stdClass()));
-        $processus->setTimeout(30);
+        $processus->setTimeout(120);
         $processus->run();
 
         $sortie = json_decode($processus->getOutput(), true);
