@@ -1,58 +1,82 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Avicultura
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application web multi-fermes de gestion d'élevage avicole (Laravel 13, PHP 8.4, MySQL).
+Projet ESMIA L3 SIO : Laravel, cryptographie RSA, Machine Learning.
 
-## About Laravel
+## Fonctionnalités
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Trois rôles : administrateur (exploitations et utilisateurs), responsable (gestion complète de sa ferme), agent (saisies terrain).
+- Isolation stricte entre fermes (portée globale + Policies) : une ressource étrangère renvoie 404.
+- Bandes d'élevage, mortalités et pesées (corrections historisées), activités, distributions d'aliment.
+- Stock protégé contre la concurrence : transaction, verrou de ligne, contrainte CHECK en base.
+- Alertes de stock critique : événement après commit, listener, notification mail en file d'attente.
+- Ventes avec recette automatique, finances et solde, tableaux de bord avec cache versionné.
+- Observations sanitaires chiffrées (RSA-2048 OAEP/SHA-256 + AES-256-GCM).
+- Prédiction du poids moyen (régression linéaire polynomiale écrite à la main).
+- API REST v1 (Sanctum).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Installation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Prérequis : PHP 8.4, MySQL, Composer, Python 3 avec `cryptography`, `numpy`, `scikit-learn`, `matplotlib`.
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+composer install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Dans `.env` : paramètres MySQL, puis
 
-## Contributing
+```
+RSA_KEY_PASSPHRASE=une-longue-phrase-secrete
+RSA_PYTHON=python
+QUEUE_CONNECTION=database
+MAIL_MAILER=log
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Créer les bases `avicultura` et `avicultura_test`, puis :
 
-## Code of Conduct
+```
+php artisan migrate:fresh --seed --seeder=DemoSeeder
+php artisan chiffrement:generer-cles
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+(Générer les clés avant le seeder si l'on veut l'observation chiffrée de démonstration.)
+Après toute nouvelle migration : `php artisan migrate:fresh --env=testing`.
 
-## Security Vulnerabilities
+## Lancement
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+php artisan serve
+php artisan queue:work --stop-when-empty
+```
 
-## License
+Le second terminal envoie les courriels d'alerte (écrits dans `storage/logs/laravel.log`).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Comptes de démonstration (mot de passe : Motdepasse1)
+
+| Rôle | Courriel |
+|---|---|
+| Administrateur | admin@avicultura.test |
+| Responsable | resp@avicultura.test |
+| Agent | agent@avicultura.test |
+
+## Commandes utiles
+
+- Tests : `$env:XDEBUG_MODE="off"` puis `php artisan test` (280 tests).
+- Démonstration de concurrence : `php artisan stock:demo-concurrence` (avec `--naif` pour montrer le défaut sans verrou).
+- Modèle de prédiction : `python ml\entrainer_modele.py` (régénère `ml/modele_poids.json`).
+- Clés RSA : `php artisan chiffrement:generer-cles` (`--force` rend les anciennes observations illisibles).
+
+## API REST (`/api/v1`)
+
+`POST /jetons`, `DELETE /jetons`, `GET /bandes`, `GET /bandes/{id}`, `GET /intrants`, `POST /mortalites`.
+Authentification par jeton Bearer ; l'administrateur n'a pas accès.
+
+## Limites connues
+
+- Les données du modèle de prédiction sont synthétiques : les métriques mesurent l'ajustement à la simulation, pas à de vrais élevages.
+- La clé privée RSA est détenue par le serveur (protégée par passphrase) : le chiffrement protège la base, pas contre un serveur compromis.
+- Ventes, distributions, mouvements de stock et opérations financières ne sont pas modifiables : une erreur se corrige par un ajustement de stock ou une opération inverse.
+- Corriger une mortalité ne recontrôle pas les pesées déjà saisies.
+- La sécurité sous concurrence repose sur les verrous InnoDB ; PHPUnit ne peut pas la simuler, d'où la commande de démonstration.
