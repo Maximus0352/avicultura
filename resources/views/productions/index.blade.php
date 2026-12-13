@@ -41,7 +41,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="text-center text-secondary py-4">Aucune production trouvée.</td>
+                        <td colspan="4">
+                            @can('create', \App\Models\Production::class)
+                                <x-vide message="Aucune production trouvée." icone="egg" :lien="route('productions.create')" libelle="Nouvelle production" />
+                            @else
+                                <x-vide message="Aucune production trouvée." icone="egg" />
+                            @endcan
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

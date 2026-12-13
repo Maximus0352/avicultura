@@ -75,7 +75,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Aucun poulailler trouvé.</td>
+                        <td colspan="6">
+                            @can('create', \App\Models\Poulailler::class)
+                                <x-vide message="Aucun poulailler trouvé." icone="house-door" :lien="route('poulaillers.create')" libelle="Nouveau poulailler" />
+                            @else
+                                <x-vide message="Aucun poulailler trouvé." icone="house-door" />
+                            @endcan
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

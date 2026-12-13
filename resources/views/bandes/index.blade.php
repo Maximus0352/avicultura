@@ -78,7 +78,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center text-secondary py-4">Aucune bande trouvée.</td>
+                        <td colspan="8">
+                            @can('create', \App\Models\BandeElevage::class)
+                                <x-vide message="Aucune bande trouvée." icone="collection" :lien="route('bandes.create')" libelle="Nouvelle bande" />
+                            @else
+                                <x-vide message="Aucune bande trouvée." icone="collection" />
+                            @endcan
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

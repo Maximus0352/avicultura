@@ -74,7 +74,13 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">Aucun utilisateur trouvé.</td>
+                        <td colspan="6">
+                            @can('create', \App\Models\User::class)
+                                <x-vide message="Aucun utilisateur trouvé." icone="people" :lien="route('utilisateurs.create')" libelle="Nouvel utilisateur" />
+                            @else
+                                <x-vide message="Aucun utilisateur trouvé." icone="people" />
+                            @endcan
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
