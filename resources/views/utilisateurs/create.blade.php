@@ -2,36 +2,19 @@
 
 @section('titre', 'Nouvel utilisateur - Avicultura')
 
+@section('fil', 'Nouveau compte')
+
 @section('contenu')
-<h1 class="h3 mb-3">{{ auth()->user()->estAdmin() ? 'Nouveau responsable' : 'Nouvel agent' }}</h1>
-<div class="row">
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-body">
-                <form method="POST" action="{{ route('utilisateurs.store') }}" novalidate>
-                    @csrf
-                    @if (auth()->user()->estAdmin())
-                        <div class="mb-3">
-                            <label for="exploitation_id" class="form-label">Exploitation</label>
-                            <select id="exploitation_id" name="exploitation_id" class="form-select @error('exploitation_id') is-invalid @enderror">
-                                <option value="">Choisir une exploitation</option>
-                                @foreach ($exploitations as $exploitation)
-                                    <option value="{{ $exploitation->id }}" @selected((string) old('exploitation_id') === (string) $exploitation->id)>{{ $exploitation->nom }}</option>
-                                @endforeach
-                            </select>
-                            @error('exploitation_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    @endif
-                    @include('utilisateurs._form')
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Créer</button>
-                        <a href="{{ route('utilisateurs.index') }}" class="btn btn-outline-secondary">Annuler</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<x-entete :titre="auth()->user()->estAdmin() ? 'Nouveau responsable' : 'Nouvel agent'" />
+<form class="card form" method="POST" action="{{ route('utilisateurs.store') }}" novalidate>
+    @csrf
+    <x-erreurs />
+    <x-section titre="Compte" aide="Identité et rattachement de l'utilisateur.">
+        @if (auth()->user()->estAdmin())
+            <x-champ nom="exploitation_id" label="Exploitation" type="select" vide="Choisir une exploitation" :options="$exploitations->pluck('nom', 'id')->all()" large />
+        @endif
+        @include('utilisateurs._form')
+    </x-section>
+    <x-pied :retour="route('utilisateurs.index')" libelle="Créer" />
+</form>
 @endsection

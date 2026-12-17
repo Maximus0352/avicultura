@@ -6,6 +6,7 @@ use App\Exceptions\ChiffrementException;
 use App\Http\Requests\StoreObservationRequest;
 use App\Models\BandeElevage;
 use App\Models\ObservationSanitaire;
+use App\Services\EffectifService;
 use App\Services\ObservationSanitaireService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +46,7 @@ class ObservationSanitaireController extends Controller
         Gate::authorize('create', ObservationSanitaire::class);
 
         return view('observations.create', [
-            'bandes' => BandeElevage::where('statut', 'en_cours')->orderBy('code')->get(),
+            'bandes' => app(EffectifService::class)->bandesEnCoursAvecVivant(),
         ]);
     }
 

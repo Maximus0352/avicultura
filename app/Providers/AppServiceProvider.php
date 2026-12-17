@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Paginator::useBootstrapFive();
+        Paginator::defaultView('pagination.avicultura');
         Route::resourceVerbs(['create' => 'creer', 'edit' => 'modifier']);
         
         foreach ([Activite::class, Alerte::class, BandeElevage::class, DistributionAliment::class, Intrant::class,

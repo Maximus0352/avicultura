@@ -1,89 +1,57 @@
 @extends('layouts.app')
 
-@section('titre', 'Alertes - Avicultura')
+@section('titre', 'Alertes de stock - Avicultura')
 
 @php
-    $libelles = [
-        'toutes' => 'Toutes',
-        'actives' => 'Actives (non lues et lues)',
-        'non_lue' => 'Non lues',
-        'lue' => 'Lues',
-        'resolue' => 'Résolues',
-    ];
-    $badges = [
-        'non_lue' => ['bg-danger', 'Non lue'],
-        'lue' => ['bg-warning text-dark', 'Lue'],
-        'resolue' => ['bg-success', 'Résolue'],
-    ];
-    $lien = fn ($colonne) => route('alertes.index', array_merge(request()->query(), [
-        'tri' => $colonne,
-        'sens' => request('tri', 'date_alerte') === $colonne && request('sens', 'desc') === 'asc' ? 'desc' : 'asc',
-    ]));
+    $etats = ['non_lue' => ['ko', 'Non lue', 'warn'], 'lue' => ['wa', 'Lue', 'bell'], 'resolue' => ['ok', 'Résolue', 'check']];
 @endphp
 
 @section('contenu')
-<h1 class="h3 mb-3">Alertes de stock</h1>
+<x-entete titre="Alertes de stock" sous-titre="Les intrants passés sous leur seuil critique." />
 
-<form method="GET" action="{{ route('alertes.index') }}" class="row g-2 mb-3">
-    <div class="col-md-4">
-        <select name="statut" class="form-select">
-            @foreach ($libelles as $valeur => $libelle)
-                <option value="{{ $valeur }}" @selected($statut === $valeur)>{{ $libelle }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-4">
-        <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
-        <a href="{{ route('alertes.index') }}" class="btn btn-link">Réinitialiser</a>
-    </div>
-</form>
+<x-onglets parametre="statut" :courant="$statut === 'toutes' ? '' : $statut" :onglets="[
+    ['', 'Toutes', array_sum($compteurs)],
+    ['actives', 'Actives', ($compteurs['non_lue'] ?? 0) + ($compteurs['lue'] ?? 0)],
+    ['non_lue', 'Non lues', $compteurs['non_lue'] ?? 0],
+    ['lue', 'Lues', $compteurs['lue'] ?? 0],
+    ['resolue', 'Résolues', $compteurs['resolue'] ?? 0],
+]" />
 
 <div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th><a href="{{ $lien('date_alerte') }}" class="text-decoration-none text-reset">Date</a></th>
-                    <th>Intrant</th>
-                    <th>Message</th>
-                    <th><a href="{{ $lien('statut') }}" class="text-decoration-none text-reset">Statut</a></th>
-                    <th>Résolue le</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($alertes as $alerte)
-                    <tr class="{{ $alerte->statut === 'resolue' ? 'table-light text-secondary' : '' }}">
-                        <td>{{ $alerte->date_alerte->format('d/m/Y H:i') }}</td>
-                        <td>
-                            @if ($alerte->intrant)
-                                <a href="{{ route('intrants.show', $alerte->intrant) }}">{{ $alerte->intrant->nom }}</a>
-                            @else
-                                -
-                            @endif
-                        </td>
-                        <td>{{ $alerte->message }}</td>
-                        <td><span class="badge {{ $badges[$alerte->statut][0] }}">{{ $badges[$alerte->statut][1] }}</span></td>
-                        <td>{{ $alerte->date_resolution?->format('d/m/Y H:i') ?? '-' }}</td>
-                        <td class="text-end">
-                            @if ($alerte->statut === 'non_lue')
-                                @can('marquerLue', $alerte)
-                                    <form method="POST" action="{{ route('alertes.lue', $alerte) }}" class="d-inline">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="btn btn-sm btn-outline-primary">Marquer comme lue</button>
-                                    </form>
-                                @endcan
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <td colspan="6"><x-vide message="Aucune alerte trouvée." icone="bell-slash" /></td>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
+    <x-filtres :action="route('alertes.index')" :actifs="['tri']" :conserves="['sens', 'statut']">
+        <x-liste nom="tri" :options="['date_alerte' => 'Trier par date', 'statut' => 'Trier par statut']" />
+    </x-filtres>
 
-<div class="mt-3">{{ $alertes->links() }}</div>
+    @if ($alertes->isEmpty())
+        <x-vide message="Aucune alerte trouvée." icone="bell" />
+    @else
+        <div class="feed">
+            @foreach ($alertes as $alerte)
+                <div class="it">
+                    <span class="g {{ $etats[$alerte->statut][0] }}"><x-icone :nom="$etats[$alerte->statut][2]" /></span>
+                    <div>
+                        @if ($alerte->intrant)
+                            <b><a href="{{ route('intrants.show', $alerte->intrant) }}">{{ $alerte->intrant->nom }}</a></b>
+                        @endif
+                        <span>{{ $alerte->message }}</span>
+                        <p>{{ $alerte->date_alerte->format('d/m/Y H:i') }}@if ($alerte->date_resolution), résolue le {{ $alerte->date_resolution->format('d/m/Y H:i') }}@endif</p>
+                    </div>
+                    <div class="e">
+                        <x-badge :ton="$etats[$alerte->statut][0]">{{ $etats[$alerte->statut][1] }}</x-badge>
+                        @if ($alerte->statut === 'non_lue')
+                            @can('marquerLue', $alerte)
+                                <form method="POST" action="{{ route('alertes.lue', $alerte) }}" class="inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn sm">Marquer comme lue</button>
+                                </form>
+                            @endcan
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+    {{ $alertes->links() }}
+</div>
 @endsection

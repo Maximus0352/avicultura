@@ -1,39 +1,23 @@
 @extends('layouts.app')
 
-@section('titre', 'Nouvelle vente - Avicultura')
+@section('titre', 'Enregistrer une vente - Avicultura')
+
+@section('fil', 'Nouvelle vente')
 
 @section('contenu')
-<h1 class="h3 mb-3">Enregistrer une vente</h1>
-<div class="row">
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-body">
-                <form method="POST" action="{{ route('ventes.store') }}" novalidate>
-                    @csrf
-                    <div class="mb-3">
-                        <label for="bande_id" class="form-label">Bande</label>
-                        <select id="bande_id" name="bande_id" class="form-select @error('bande_id') is-invalid @enderror">
-                            <option value="">Choisir une bande en cours</option>
-                            @foreach ($bandes as $bande)
-                                <option value="{{ $bande->id }}" @selected((string) old('bande_id', request('bande')) === (string) $bande->id)>
-                                    {{ $bande->code }} ({{ number_format($bande->vivant, 0, ',', ' ') }} vivants)
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('bande_id')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <x-champ nom="date_vente" label="Date de vente" type="date" :max="now()->toDateString()" :valeur="now()->toDateString()" />
-                    <x-champ nom="nombre_sujets" label="Nombre de sujets vendus" type="number" min="1" />
-                    <x-champ nom="montant_total" label="Montant total (Ar)" type="number" step="0.01" min="0.01" />
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Enregistrer</button>
-                        <a href="{{ route('ventes.index') }}" class="btn btn-outline-secondary">Annuler</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<x-entete titre="Enregistrer une vente" />
+<form class="card form" method="POST" action="{{ route('ventes.store') }}" novalidate>
+    @csrf
+    <x-erreurs />
+    <x-section titre="Vente" aide="Les sujets sortis et le montant encaissé.">
+        <x-champ nom="bande_id" label="Bande" type="select" vide="Choisir une bande en cours" large
+                 :valeur="is_string(request('bande')) ? request('bande') : null"
+                 :options="$bandes->mapWithKeys(fn ($b) => [$b->id => $b->code . ' (' . number_format($b->vivant, 0, ',', ' ') . ' vivants)'])->all()" />
+        <x-champ nom="date_vente" label="Date de vente" type="date" :max="now()->toDateString()" :valeur="now()->toDateString()" large />
+        <x-champ nom="nombre_sujets" label="Nombre de sujets vendus" type="number" min="1" unite="sujets" />
+        <x-champ nom="montant_total" label="Montant total" type="number" step="0.01" min="0.01" unite="Ar" />
+        <div class="field w"><div class="note"><x-icone nom="info" /><span>Une recette est créée automatiquement dans les finances.</span></div></div>
+    </x-section>
+    <x-pied :retour="route('ventes.index')" libelle="Enregistrer" />
+</form>
 @endsection

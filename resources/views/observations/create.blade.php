@@ -1,40 +1,27 @@
 @extends('layouts.app')
 
-@section('titre', 'Nouvelle observation sanitaire - Avicultura')
+@section('titre', 'Enregistrer une observation sanitaire - Avicultura')
+
+@section('fil', 'Nouvelle saisie')
 
 @section('contenu')
-<h1 class="h3 mb-3">Enregistrer une observation sanitaire</h1>
-<div class="row">
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-body">
-                <p class="text-secondary">Le texte est chiffré (RSA-OAEP et AES-GCM) avant son enregistrement. Il ne sera pas conservé en cas d'erreur de saisie : conservez une copie avant d'envoyer.</p>
-                <form method="POST" action="{{ route('observations.store') }}" novalidate>
-                    @csrf
-                    <div class="mb-3">
-                        <label for="bande_id" class="form-label">Bande</label>
-                        <select id="bande_id" name="bande_id" class="form-select @error('bande_id') is-invalid @enderror">
-                            <option value="">Choisir une bande en cours</option>
-                            @foreach ($bandes as $bande)
-                                <option value="{{ $bande->id }}" @selected((string) old('bande_id', request('bande')) === (string) $bande->id)>{{ $bande->code }}</option>
-                            @endforeach
-                        </select>
-                        @error('bande_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <x-champ nom="date_observation" label="Date" type="date" :max="now()->toDateString()" :valeur="now()->toDateString()" />
-                    <div class="mb-3">
-                        <label for="contenu_observation" class="form-label">Observation</label>
-                        <textarea id="contenu_observation" name="contenu_observation" rows="6" maxlength="5000"
-                                  class="form-control @error('contenu_observation') is-invalid @enderror"></textarea>
-                        @error('contenu_observation')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Chiffrer et enregistrer</button>
-                        <a href="{{ route('observations.index') }}" class="btn btn-outline-secondary">Annuler</a>
-                    </div>
-                </form>
+<x-entete titre="Enregistrer une observation sanitaire" />
+<div class="quick">
+    <form class="card form" method="POST" action="{{ route('observations.store') }}" novalidate>
+        @csrf
+        <div class="fs">
+            <div class="fields">
+                <div class="field w"><div class="note"><x-icone nom="lock" /><span>Le texte est chiffré (RSA-OAEP et AES-GCM) avant son enregistrement. Il ne sera pas conservé en cas d'erreur de saisie : conservez une copie avant d'envoyer.</span></div></div>
+                <x-champ nom="bande_id" label="Bande" type="select" vide="Choisir une bande en cours" data-choix-bande
+                         :valeur="is_string(request('bande')) ? request('bande') : null" :options="$bandes->pluck('code', 'id')->all()" />
+                <x-champ nom="date_observation" label="Date" type="date" :max="now()->toDateString()" :valeur="now()->toDateString()" />
+                <x-champ nom="contenu_observation" label="Observation" type="textarea" rows="7" maxlength="5000" :reprendre="false" />
             </div>
         </div>
+        <x-pied :retour="route('observations.index')" libelle="Chiffrer et enregistrer" annuler="Annuler" />
+    </form>
+    <div class="stack">
+        <x-contexte-bande :bandes="$bandes" :choisie="old('bande_id', is_string(request('bande')) ? request('bande') : null)" />
     </div>
 </div>
 @endsection

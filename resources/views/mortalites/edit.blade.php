@@ -19,42 +19,24 @@
     };
 @endphp
 
+@section('fil', 'Correction')
+
 @section('contenu')
-<h1 class="h3 mb-3">Corriger une mortalité</h1>
-<div class="row g-3">
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-body">
-                <form method="POST" action="{{ route('mortalites.update', $mortalite) }}" novalidate>
-                    @csrf
-                    @method('PUT')
-                    @include('mortalites._form')
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Enregistrer la correction</button>
-                        <a href="{{ route('mortalites.index') }}" class="btn btn-outline-secondary">Retour</a>
-                    </div>
-                </form>
+<x-entete titre="Corriger une mortalité" />
+<div class="quick">
+    <form class="card form" method="POST" action="{{ route('mortalites.update', $mortalite) }}" novalidate>
+        @csrf
+            @method('PUT')
+        <div class="fs">
+            <div class="fields">
+                @include('mortalites._form')
             </div>
         </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-body">
-                <h2 class="h5">Historique des corrections</h2>
-                @forelse ($historique as $entree)
-                    <div class="border-bottom py-2">
-                        <div class="small text-secondary">{{ $entree['date']->format('d/m/Y H:i') }} - {{ $entree['auteur'] }}</div>
-                        <ul class="mb-0">
-                            @foreach ($entree['changements'] as $champ => $changement)
-                                <li>{{ $champs[$champ] ?? $champ }} : {{ $format($champ, $changement['avant']) }} → {{ $format($champ, $changement['apres']) }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @empty
-                    <p class="text-secondary mb-0">Aucune correction enregistrée.</p>
-                @endforelse
-            </div>
-        </div>
+        <x-pied :retour="route('mortalites.index')" libelle="Enregistrer la correction" annuler="Retour" />
+    </form>
+    <div class="stack">
+        <x-contexte-bande :bandes="[$mortalite->bande]" :choisie="$mortalite->bande_id" />
+        <x-historique :historique="$historique" :champs="$champs" :format="$format" />
     </div>
 </div>
 @endsection

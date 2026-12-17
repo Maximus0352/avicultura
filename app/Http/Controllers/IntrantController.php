@@ -46,7 +46,21 @@ class IntrantController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('intrants.index', compact('intrants'));
+        // Compteurs des onglets : même recherche et même catégorie.
+        $base = Intrant::query()
+            ->when($request->query('q'), fn ($requete, $terme) => $requete->where('nom', 'like', "%{$terme}%"))
+            ->when(
+                array_key_exists((string) $request->query('categorie'), Intrant::CATEGORIES),
+                fn ($requete) => $requete->where('categorie', $request->query('categorie'))
+            );
+        $compteurs = [
+            'tous' => (clone $base)->count(),
+            'actifs' => (clone $base)->where('actif', true)->count(),
+            'critiques' => (clone $base)->whereColumn('stock_actuel', '<=', 'seuil_critique')->count(),
+            'inactifs' => (clone $base)->where('actif', false)->count(),
+        ];
+
+        return view('intrants.index', compact('intrants', 'compteurs'));
     }
 
     public function show(Request $request, Intrant $intrant): View

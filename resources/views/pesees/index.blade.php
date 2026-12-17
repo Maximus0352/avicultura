@@ -2,80 +2,48 @@
 
 @section('titre', 'Pesées - Avicultura')
 
-@php
-    $lien = fn ($colonne) => route('pesees.index', array_merge(request()->query(), [
-        'tri' => $colonne,
-        'sens' => request('tri', 'date_pesee') === $colonne && request('sens', 'desc') === 'asc' ? 'desc' : 'asc',
-    ]));
-@endphp
-
 @section('contenu')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Pesées</h1>
+<x-entete titre="Pesées" sous-titre="Le poids moyen relevé sur un échantillon de sujets.">
     @can('create', \App\Models\Pesee::class)
-        <a href="{{ route('pesees.create') }}" class="btn btn-primary">Enregistrer une pesée</a>
+        <a href="{{ route('pesees.create') }}" class="btn pr"><x-icone nom="plus" :taille="16" />Enregistrer une pesée</a>
     @endcan
-</div>
+</x-entete>
 
 @if ($errors->any())
-    <div class="alert alert-danger">{{ $errors->first() }}</div>
+    <div class="note ko" style="margin-bottom:14px"><x-icone nom="warn" /><span>{{ $errors->first() }}</span></div>
 @endif
 
-<form method="GET" action="{{ route('pesees.index') }}" class="row g-2 mb-3">
-    <div class="col-md-4">
-        <select name="bande" class="form-select">
-            <option value="">Toutes les bandes</option>
-            @foreach ($bandes as $bande)
-                <option value="{{ $bande->id }}" @selected((string) request('bande') === (string) $bande->id)>{{ $bande->code }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-2">
-        <input type="date" name="du" value="{{ request('du') }}" class="form-control" aria-label="Du">
-    </div>
-    <div class="col-md-2">
-        <input type="date" name="au" value="{{ request('au') }}" class="form-control" aria-label="Au">
-    </div>
-    <div class="col-md-4">
-        <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
-        <a href="{{ route('pesees.index') }}" class="btn btn-link">Réinitialiser</a>
-    </div>
-</form>
-
 <div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+    <x-filtres :action="route('pesees.index')" :actifs="['bande', 'du', 'au']">
+        <x-liste nom="bande" vide="Toutes les bandes" :options="$bandes->pluck('code', 'id')->all()" />
+        <x-periode />
+    </x-filtres>
+
+    @if ($pesees->isEmpty())
+        <x-vide message="Aucune pesée trouvée." icone="scale" :lien="route('pesees.create')" libelle="Enregistrer une pesée" />
+    @else
+        <table class="t rs">
             <thead>
-                <tr>
-                    <th><a href="{{ $lien('date_pesee') }}" class="text-decoration-none text-reset">Date</a></th>
-                    <th>Bande</th>
-                    <th class="text-end"><a href="{{ $lien('nombre_sujets') }}" class="text-decoration-none text-reset">Sujets pesés</a></th>
-                    <th class="text-end"><a href="{{ $lien('poids_moyen') }}" class="text-decoration-none text-reset">Poids moyen</a></th>
-                    <th>Saisi par</th>
-                    <th class="text-end">Actions</th>
-                </tr>
+                <tr><th><x-tri colonne="date_pesee" defaut="date_pesee">Date</x-tri></th><th>Bande</th><th class="r"><x-tri colonne="nombre_sujets" defaut="date_pesee">Sujets pesés</x-tri></th><th class="r"><x-tri colonne="poids_moyen" defaut="date_pesee">Poids moyen</x-tri></th><th>Saisi par</th><th><span class="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
-                @forelse ($pesees as $pesee)
+                @foreach ($pesees as $pesee)
                     <tr>
-                        <td>{{ $pesee->date_pesee->format('d/m/Y') }}</td>
-                        <td>{{ $pesee->bande->code }}</td>
-                        <td class="text-end">{{ number_format($pesee->nombre_sujets, 0, ',', ' ') }}</td>
-                        <td class="text-end">{{ number_format($pesee->poids_moyen, 3, ',', ' ') }} kg</td>
-                        <td>{{ $pesee->user->nom }}</td>
-                        <td class="text-end">
+                    <td>{{ $pesee->date_pesee->format('d/m/Y') }}</td>
+                    <td>{{ $pesee->bande->code }}</td>
+                    <td class="r">{{ number_format($pesee->nombre_sujets, 0, ',', ' ') }}</td>
+                    <td class="r">{{ number_format($pesee->poids_moyen, 3, ',', ' ') }} kg</td>
+                    <td>{{ $pesee->user->nom }}</td>
+                    <td class="act">
                             @can('update', $pesee)
-                                <a href="{{ route('pesees.edit', $pesee) }}" class="btn btn-sm btn-outline-primary">Corriger</a>
+                                <a href="{{ route('pesees.edit', $pesee) }}" class="btn sm gh">Corriger</a>
                             @endcan
                         </td>
                     </tr>
-                @empty
-                    <td colspan="6"><x-vide message="Aucune pesée trouvée." icone="speedometer" :lien="route('pesees.create')" libelle="Enregistrer une pesée" /></td>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
-    </div>
+    @endif
+    {{ $pesees->links() }}
 </div>
-
-<div class="mt-3">{{ $pesees->links() }}</div>
 @endsection

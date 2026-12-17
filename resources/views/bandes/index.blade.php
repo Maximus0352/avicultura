@@ -2,95 +2,73 @@
 
 @section('titre', 'Bandes d\'élevage - Avicultura')
 
-@php
-    $lien = fn ($colonne) => route('bandes.index', array_merge(request()->query(), [
-        'tri' => $colonne,
-        'sens' => request('tri', 'date_debut') === $colonne && request('sens', 'desc') === 'asc' ? 'desc' : 'asc',
-    ]));
-    $libelles = ['planifiee' => 'Planifiée', 'en_cours' => 'En cours', 'terminee' => 'Terminée', 'annulee' => 'Annulée'];
-@endphp
-
 @section('contenu')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Bandes d'élevage</h1>
+<x-entete titre="Bandes d'élevage" sous-titre="Du démarrage à la vente, bande par bande.">
     @can('create', \App\Models\BandeElevage::class)
-        <a href="{{ route('bandes.create') }}" class="btn btn-primary">Nouvelle bande</a>
+        <a href="{{ route('bandes.create') }}" class="btn pr"><x-icone nom="plus" :taille="16" />Nouvelle bande</a>
     @endcan
-</div>
+</x-entete>
 
-<form method="GET" action="{{ route('bandes.index') }}" class="row g-2 mb-3">
-    <div class="col-md-4">
-        <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Rechercher par code">
-    </div>
-    <div class="col-md-3">
-        <select name="statut" class="form-select">
-            <option value="">Tous les statuts</option>
-            @foreach ($libelles as $valeur => $libelle)
-                <option value="{{ $valeur }}" @selected(request('statut') === $valeur)>{{ $libelle }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-3">
-        <select name="poulailler" class="form-select">
-            <option value="">Tous les poulaillers</option>
-            @foreach ($poulaillers as $poulailler)
-                <option value="{{ $poulailler->id }}" @selected((string) request('poulailler') === (string) $poulailler->id)>{{ $poulailler->code }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
-        <a href="{{ route('bandes.index') }}" class="btn btn-link">Réinitialiser</a>
-    </div>
-</form>
+<x-onglets parametre="statut" :courant="request('statut', '')" :onglets="[
+    ['', 'Toutes', array_sum($compteurs)],
+    ['en_cours', 'En cours', $compteurs['en_cours'] ?? 0],
+    ['planifiee', 'Planifiées', $compteurs['planifiee'] ?? 0],
+    ['terminee', 'Terminées', $compteurs['terminee'] ?? 0],
+    ['annulee', 'Annulées', $compteurs['annulee'] ?? 0],
+]" />
 
 <div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+    <x-filtres :action="route('bandes.index')" :actifs="['q', 'statut', 'poulailler']">
+        @if (is_string(request('statut')))
+            <input type="hidden" name="statut" value="{{ request('statut') }}">
+        @endif
+        <x-recherche invite="Rechercher par code" />
+        <x-liste nom="poulailler" vide="Tous les poulaillers" :options="$poulaillers->pluck('code', 'id')->all()" />
+    </x-filtres>
+
+    @if ($bandes->isEmpty())
+        @can('create', \App\Models\BandeElevage::class)
+            <x-vide message="Aucune bande trouvée." icone="layers" :lien="route('bandes.create')" libelle="Nouvelle bande" />
+        @else
+            <x-vide message="Aucune bande trouvée." icone="layers" />
+        @endcan
+    @else
+        <table class="t rs">
             <thead>
                 <tr>
-                    <th><a href="{{ $lien('code') }}" class="text-decoration-none text-reset">Code</a></th>
+                    <th><x-tri colonne="code" defaut="date_debut">Code</x-tri></th>
                     <th>Poulailler</th>
                     <th>Production</th>
-                    <th><a href="{{ $lien('date_debut') }}" class="text-decoration-none text-reset">Début</a></th>
-                    <th><a href="{{ $lien('date_fin_prevue') }}" class="text-decoration-none text-reset">Fin prévue</a></th>
-                    <th class="text-end"><a href="{{ $lien('effectif_initial') }}" class="text-decoration-none text-reset">Vivants / initial</a></th>
-                    <th><a href="{{ $lien('statut') }}" class="text-decoration-none text-reset">Statut</a></th>
-                    <th class="text-end">Actions</th>
+                    <th><x-tri colonne="date_debut" defaut="date_debut">Début</x-tri></th>
+                    <th><x-tri colonne="date_fin_prevue" defaut="date_debut">Fin prévue</x-tri></th>
+                    <th class="r"><x-tri colonne="effectif_initial" defaut="date_debut">Vivants / initial</x-tri></th>
+                    <th><x-tri colonne="statut" defaut="date_debut">Statut</x-tri></th>
+                    <th><span class="sr-only">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
-                @forelse ($bandes as $bande)
+                @foreach ($bandes as $bande)
                     <tr>
                         <td>{{ $bande->code }}</td>
                         <td>{{ $bande->poulailler->code }}</td>
                         <td>{{ $bande->production->nom }}</td>
                         <td>{{ $bande->date_debut->format('d/m/Y') }}</td>
                         <td>{{ $bande->date_fin_prevue->format('d/m/Y') }}</td>
-                        <td class="text-end">{{ number_format($bande->effectif_vivant, 0, ',', ' ') }} / {{ number_format($bande->effectif_initial, 0, ',', ' ') }}</td>
+                        <td class="r">{{ number_format($bande->effectif_vivant, 0, ',', ' ') }} / {{ number_format($bande->effectif_initial, 0, ',', ' ') }}</td>
                         <td><x-statut-bande :statut="$bande->statut" /></td>
-                        <td class="text-end">
-                            <a href="{{ route('bandes.show', $bande) }}" class="btn btn-sm btn-outline-secondary">Voir</a>
-                            @can('update', $bande)
-                                <a href="{{ route('bandes.edit', $bande) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
-                            @endcan
+                        <td class="act">
+                            <div class="acts-ligne">
+                                <a href="{{ route('bandes.show', $bande) }}" class="btn sm">Voir</a>
+                                @can('update', $bande)
+                                    <a href="{{ route('bandes.edit', $bande) }}" class="btn sm gh">Modifier</a>
+                                @endcan
+                            </div>
                         </td>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="8">
-                            @can('create', \App\Models\BandeElevage::class)
-                                <x-vide message="Aucune bande trouvée." icone="collection" :lien="route('bandes.create')" libelle="Nouvelle bande" />
-                            @else
-                                <x-vide message="Aucune bande trouvée." icone="collection" />
-                            @endcan
-                        </td>
-                    </tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
-    </div>
+    @endif
+    {{ $bandes->links() }}
 </div>
-
-<div class="mt-3">{{ $bandes->links() }}</div>
 @endsection

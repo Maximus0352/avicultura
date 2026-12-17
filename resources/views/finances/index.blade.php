@@ -3,87 +3,70 @@
 @section('titre', 'Finances - Avicultura')
 
 @php
-    $lien = fn ($colonne) => route('finances.index', array_merge(request()->query(), [
-        'tri' => $colonne,
-        'sens' => request('tri', 'date_operation') === $colonne && request('sens', 'desc') === 'asc' ? 'desc' : 'asc',
-    ]));
     $toutes = \App\Models\OperationFinanciere::CATEGORIES_DEPENSE + \App\Models\OperationFinanciere::CATEGORIES_RECETTE;
+    $montant = fn ($valeur) => number_format($valeur, 2, ',', ' ');
 @endphp
 
 @section('contenu')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Finances</h1>
-    <a href="{{ route('finances.create') }}" class="btn btn-primary">Enregistrer une opération</a>
+<x-entete titre="Finances" sous-titre="Recettes et dépenses de l'exploitation.">
+    @can('create', \App\Models\OperationFinanciere::class)
+        <a href="{{ route('finances.create') }}" class="btn pr"><x-icone nom="plus" :taille="16" />Enregistrer une opération</a>
+    @endcan
+</x-entete>
+
+@if ($errors->any())
+    <div class="note ko" style="margin-bottom:14px"><x-icone nom="warn" /><span>{{ $errors->first() }}</span></div>
+@endif
+
+<div class="card" style="margin-bottom:16px">
+    <div class="fin3" style="border-bottom:0">
+        <div><span><i style="background:var(--chart-1)"></i>Recettes</span><strong>{{ $montant($totaux['recettes']) }} <small>Ar</small></strong></div>
+        <div><span><i style="background:var(--chart-2)"></i>Dépenses</span><strong>{{ $montant($totaux['depenses']) }} <small>Ar</small></strong></div>
+        <div><span>Solde</span><strong @if ($totaux['solde'] < 0) style="color:var(--danger)" @endif>{{ $montant($totaux['solde']) }} <small>Ar</small></strong></div>
+    </div>
 </div>
 
-<div class="row g-3 mb-3">
-    <div class="col-md-4"><div class="card"><div class="card-body">Recettes<div class="h5 mb-0 text-success">{{ number_format($totaux['recettes'], 2, ',', ' ') }} Ar</div></div></div></div>
-    <div class="col-md-4"><div class="card"><div class="card-body">Dépenses<div class="h5 mb-0 text-danger">{{ number_format($totaux['depenses'], 2, ',', ' ') }} Ar</div></div></div></div>
-    <div class="col-md-4"><div class="card"><div class="card-body">Solde<div class="h5 mb-0 {{ $totaux['solde'] < 0 ? 'text-danger' : 'text-success' }}">{{ number_format($totaux['solde'], 2, ',', ' ') }} Ar</div></div></div></div>
-</div>
-
-<form method="GET" action="{{ route('finances.index') }}" class="row g-2 mb-3">
-    <div class="col-md-2">
-        <select name="type" class="form-select">
-            <option value="">Tous les types</option>
-            <option value="depense" @selected(request('type') === 'depense')>Dépenses</option>
-            <option value="recette" @selected(request('type') === 'recette')>Recettes</option>
-        </select>
-    </div>
-    <div class="col-md-2">
-        <select name="categorie" class="form-select">
-            <option value="">Toutes catégories</option>
-            @foreach ($toutes as $valeur => $libelle)
-                <option value="{{ $valeur }}" @selected(request('categorie') === $valeur)>{{ $libelle }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-2">
-        <select name="bande" class="form-select">
-            <option value="">Toutes les bandes</option>
-            @foreach ($bandes as $bande)
-                <option value="{{ $bande->id }}" @selected((string) request('bande') === (string) $bande->id)>{{ $bande->code }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-2"><input type="date" name="du" value="{{ $du }}" class="form-control" aria-label="Du"></div>
-    <div class="col-md-2"><input type="date" name="au" value="{{ $au }}" class="form-control" aria-label="Au"></div>
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
-        <a href="{{ route('finances.index') }}" class="btn btn-link">Réinitialiser</a>
-    </div>
-</form>
+<x-onglets parametre="type" :courant="request('type', '')" :onglets="[
+    ['', 'Toutes', array_sum($compteurs)],
+    ['recette', 'Recettes', $compteurs['recette'] ?? 0],
+    ['depense', 'Dépenses', $compteurs['depense'] ?? 0],
+]" />
 
 <div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+    <x-filtres :action="route('finances.index')" :actifs="['type', 'categorie', 'bande', 'du', 'au']" :conserves="['tri', 'sens', 'type']">
+        <x-liste nom="categorie" vide="Toutes catégories" :options="$toutes" />
+        <x-liste nom="bande" vide="Toutes les bandes" :options="$bandes->pluck('code', 'id')->all()" />
+        <x-periode :du="$du" :au="$au" />
+    </x-filtres>
+
+    @if ($operations->isEmpty())
+        <x-vide message="Aucune opération trouvée." icone="wallet" :lien="route('finances.create')" libelle="Enregistrer une opération" />
+    @else
+        <table class="t rs">
             <thead>
                 <tr>
-                    <th><a href="{{ $lien('date_operation') }}" class="text-decoration-none text-reset">Date</a></th>
+                    <th><x-tri colonne="date_operation" defaut="date_operation">Date</x-tri></th>
                     <th>Type</th>
-                    <th><a href="{{ $lien('categorie') }}" class="text-decoration-none text-reset">Catégorie</a></th>
+                    <th><x-tri colonne="categorie" defaut="date_operation">Catégorie</x-tri></th>
                     <th>Bande</th>
-                    <th class="text-end"><a href="{{ $lien('montant') }}" class="text-decoration-none text-reset">Montant</a></th>
+                    <th class="r"><x-tri colonne="montant" defaut="date_operation">Montant</x-tri></th>
                     <th>Description</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse ($operations as $operation)
+                @foreach ($operations as $operation)
                     <tr>
                         <td>{{ $operation->date_operation->format('d/m/Y') }}</td>
-                        <td><span class="badge {{ $operation->type === 'recette' ? 'bg-success' : 'bg-danger' }}">{{ $operation->type === 'recette' ? 'Recette' : 'Dépense' }}</span></td>
+                        <td><x-badge :ton="$operation->type === 'recette' ? 'ok' : 'wa'">{{ $operation->type === 'recette' ? 'Recette' : 'Dépense' }}</x-badge></td>
                         <td>{{ $toutes[$operation->categorie] }}</td>
                         <td>{{ $operation->bande?->code ?? '-' }}</td>
-                        <td class="text-end">{{ number_format($operation->montant, 2, ',', ' ') }} Ar</td>
+                        <td class="r">{{ $montant($operation->montant) }} Ar</td>
                         <td>{{ \Illuminate\Support\Str::limit($operation->description, 50) ?: '-' }}</td>
                     </tr>
-                @empty
-                    <tr><td colspan="6"><x-vide message="Aucune opération trouvée." icone="graph-up-arrow" :lien="route('finances.create')" libelle="Enregistrer une opération" /></td></tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
-    </div>
+    @endif
+    {{ $operations->links() }}
 </div>
-
-<div class="mt-3">{{ $operations->links() }}</div>
 @endsection

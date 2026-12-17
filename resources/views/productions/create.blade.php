@@ -2,22 +2,14 @@
 
 @section('titre', 'Nouvelle production - Avicultura')
 
+@section('fil', 'Nouvelle production')
+
 @section('contenu')
-<h1 class="h3 mb-3">Nouvelle production</h1>
-<div class="row">
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-body">
-                <form method="POST" action="{{ route('productions.store') }}" novalidate>
-                    @csrf
-                    @include('productions._form')
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Créer</button>
-                        <a href="{{ route('productions.index') }}" class="btn btn-outline-secondary">Annuler</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<x-entete titre="Nouvelle production" />
+<form class="card form" method="POST" action="{{ route('productions.store') }}" novalidate>
+    @csrf
+    <x-erreurs />
+    @include('productions._form')
+    <x-pied :retour="route('productions.index')" libelle="Créer" />
+</form>
 @endsection

@@ -38,7 +38,14 @@ class AlerteController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('alertes.index', compact('alertes', 'statut'));
+        $compteurs = Alerte::query()
+            ->selectRaw('statut, COUNT(*) AS total')
+            ->groupBy('statut')
+            ->pluck('total', 'statut')
+            ->map(fn ($total) => (int) $total)
+            ->all();
+
+        return view('alertes.index', compact('alertes', 'statut', 'compteurs'));
     }
 
     public function lue(Alerte $alerte): RedirectResponse

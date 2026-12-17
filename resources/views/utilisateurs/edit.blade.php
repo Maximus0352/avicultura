@@ -2,24 +2,17 @@
 
 @section('titre', 'Modifier l\'utilisateur - Avicultura')
 
+@section('fil', 'Modification')
+
 @section('contenu')
-<h1 class="h3 mb-3">Modifier l'utilisateur</h1>
-<div class="row">
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-body">
-                <p class="text-secondary">{{ $utilisateur->libelleRole() }}</p>
-                <form method="POST" action="{{ route('utilisateurs.update', $utilisateur) }}" novalidate>
-                    @csrf
-                    @method('PUT')
-                    @include('utilisateurs._form')
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Enregistrer</button>
-                        <a href="{{ route('utilisateurs.index') }}" class="btn btn-outline-secondary">Annuler</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<x-entete titre="Modifier l'utilisateur" :sous-titre="$utilisateur->libelleRole()" />
+<form class="card form" method="POST" action="{{ route('utilisateurs.update', $utilisateur) }}" novalidate>
+    @csrf
+    @method('PUT')
+    <x-erreurs />
+    <x-section titre="Compte" aide="Identité de l'utilisateur.">
+        @include('utilisateurs._form')
+    </x-section>
+    <x-pied :retour="route('utilisateurs.index')" libelle="Enregistrer les modifications" />
+</form>
 @endsection

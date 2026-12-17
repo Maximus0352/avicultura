@@ -6,6 +6,7 @@ use App\Http\Requests\StoreActiviteRequest;
 use App\Http\Requests\UpdateActiviteRequest;
 use App\Models\Activite;
 use App\Models\BandeElevage;
+use App\Services\EffectifService;
 use App\Services\ActiviteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +59,7 @@ class ActiviteController extends Controller
         Gate::authorize('create', Activite::class);
 
         return view('activites.create', [
-            'bandes' => BandeElevage::where('statut', 'en_cours')->orderBy('code')->get(),
+            'bandes' => app(EffectifService::class)->bandesEnCoursAvecVivant(),
         ]);
     }
 

@@ -57,7 +57,20 @@ class BandeElevageController extends Controller
 
         $poulaillers = Poulailler::orderBy('code')->get();
 
-        return view('bandes.index', compact('bandes', 'poulaillers'));
+        // Compteurs des onglets : mêmes recherche et poulailler, tous statuts confondus.
+        $compteurs = BandeElevage::query()
+            ->when($request->query('q'), fn ($requete, $terme) => $requete->where('code', 'like', "%{$terme}%"))
+            ->when(
+                ctype_digit((string) $request->query('poulailler')),
+                fn ($requete) => $requete->where('poulailler_id', (int) $request->query('poulailler'))
+            )
+            ->selectRaw('statut, COUNT(*) AS total')
+            ->groupBy('statut')
+            ->pluck('total', 'statut')
+            ->map(fn ($total) => (int) $total)
+            ->all();
+
+        return view('bandes.index', compact('bandes', 'poulaillers', 'compteurs'));
     }
 
     public function show(BandeElevage $bande): View

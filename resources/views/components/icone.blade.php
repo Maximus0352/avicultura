@@ -1,0 +1,35 @@
+@props(['nom', 'taille' => 18])
+@php
+    $chemins = [
+        'home' => 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+        'farm' => 'M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6',
+        'bld' => 'M4 21V4h10v17M14 9h6v12M3 21h18M8 8h2M8 12h2M8 16h2',
+        'users' => 'M15 20v-1.5a4.5 4.5 0 0 0-9 0V20M10.5 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 20v-1a4 4 0 0 0-3-3.9M15.5 4.7a3.5 3.5 0 0 1 0 6.6',
+        'coop' => 'M3 10l9-6 9 6M5 9v11h14V9M9 20v-7h6v7',
+        'tag' => 'M3 4v7l10 10 8-8L11 3H4zM7.5 7.5h.01',
+        'layers' => 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+        'pulse' => 'M3 12h4l2.5-7 5 14 2.5-7h4',
+        'scale' => 'M5 4h14v16H5zM8 9a5 5 0 0 1 8 0M12 10l1.5-2',
+        'clip' => 'M9 3h6v4H9zM9 5H6v16h12V5h-3M9 12h6M9 16h4',
+        'shield' => 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 9v6M9 12h6',
+        'box' => 'M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9',
+        'wheat' => 'M12 21V7M12 7c-3 0-4-2-4-4 3 0 4 2 4 4zM12 7c3 0 4-2 4-4-3 0-4 2-4 4zM12 13c-3 0-5-2-5-5 3 0 5 2 5 5zM12 13c3 0 5-2 5-5-3 0-5 2-5 5zM12 19c-3 0-5-2-5-5 3 0 5 2 5 5zM12 19c3 0 5-2 5-5-3 0-5 2-5 5z',
+        'bell' => 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+        'cart' => 'M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01',
+        'wallet' => 'M4 6h15v3M4 6v13h17V9H4M17 14h.01',
+        'search' => 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M20 20l-4.8-4.8',
+        'out' => 'M10 21H4V3h6M16 17l5-5-5-5M21 12H9',
+        'lock' => 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+        'menu' => 'M4 6h16M4 12h16M4 18h16',
+        'plus' => 'M12 5v14M5 12h14',
+        'more' => 'M5 12h.01M12 12h.01M19 12h.01',
+        'user' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3.5-6 8-6s8 2 8 6',
+        'sun' => 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19',
+        'moon' => 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',
+        'info' => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01',
+        'warn' => 'M12 4l10 17H2zM12 10v5M12 18h.01',
+        'check' => 'M5 12.5l4.5 4.5L19 7.5',
+        'ok' => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12.5l2.7 2.7L16 10',
+    ];
+@endphp
+<svg {{ $attributes }} width="{{ $taille }}" height="{{ $taille }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $nom === 'more' ? 2.6 : 1.75 }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $chemins[$nom] ?? $chemins['info'] }}"/></svg>

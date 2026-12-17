@@ -46,6 +46,18 @@ class BandeElevage extends Model
         return $this->belongsTo(Production::class);
     }
 
+    /** Durée prévue du cycle, en jours. */
+    public function dureeEnJours(): int
+    {
+        return (int) $this->date_debut->diffInDays($this->date_fin_prevue);
+    }
+
+    /** Âge de la bande aujourd'hui, ou à sa date de fin réelle si elle est terminée. */
+    public function ageEnJours(): int
+    {
+        return max(0, (int) $this->date_debut->diffInDays($this->date_fin_reelle ?? today(), false));
+    }
+
     public function estEnCours(): bool
     {
         return $this->statut === 'en_cours';

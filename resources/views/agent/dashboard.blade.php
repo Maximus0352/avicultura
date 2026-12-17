@@ -3,38 +3,63 @@
 @section('titre', 'Mon tableau de bord - Avicultura')
 
 @section('contenu')
-<h1 class="h3 mb-3">Mon tableau de bord</h1>
+<x-entete :titre="'Bonjour ' . auth()->user()->nom"
+          :sous-titre="ucfirst(now()->locale('fr')->isoFormat('dddd D MMMM YYYY')) . '. ' . $bandes->count() . ($bandes->count() > 1 ? ' bandes à suivre' : ' bande à suivre') . ' aujourd\'hui.'">
+    <a class="btn pr" href="{{ route('mortalites.create') }}"><x-icone nom="pulse" :taille="16" />Enregistrer une mortalité</a>
+    <a class="btn" href="{{ route('pesees.create') }}"><x-icone nom="scale" :taille="16" />Nouvelle pesée</a>
+    <a class="btn" href="{{ route('distributions.create') }}"><x-icone nom="wheat" :taille="16" />Distribution</a>
+</x-entete>
 
-<div class="row g-3 mb-3">
-    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-secondary small">Bandes en cours</div><div class="h4 mb-0">{{ $bandes->count() }}</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-secondary small">Stocks critiques</div><div class="h4 mb-0 {{ $critiques->count() ? 'text-danger' : '' }}">{{ $critiques->count() }}</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-secondary small">Alertes actives</div><div class="h4 mb-0 {{ $alertes ? 'text-danger' : '' }}">{{ $alertes }}</div></div></div></div>
-</div>
+<div class="dash">
+    <div class="kpis" style="--n:3;--nt:3">
+        <div class="kpi"><span><x-icone nom="layers" :taille="15" />Bandes en cours</span><strong>{{ $bandes->count() }}</strong></div>
+        <div class="kpi"><span><x-icone nom="box" :taille="15" />Stocks critiques</span><strong>{{ $critiques->count() }}</strong></div>
+        <div class="kpi"><span><x-icone nom="bell" :taille="15" />Alertes actives</span><strong>{{ $alertes }}</strong></div>
+    </div>
 
-<div class="row g-3">
-    <div class="col-lg-4"><div class="card"><div class="card-body">
-        <h2 class="h6">Bandes en cours</h2>
-        @forelse ($bandes as $bande)
-            <div class="border-bottom py-1"><a href="{{ route('bandes.show', $bande) }}">{{ $bande->code }}</a></div>
-        @empty
-            <p class="text-secondary mb-0">Aucune bande en cours.</p>
-        @endforelse
-    </div></div></div>
-    <div class="col-lg-4"><div class="card"><div class="card-body">
-        <h2 class="h6">Dernières distributions</h2>
-        @forelse ($distributions as $distribution)
-            <div class="border-bottom py-1">{{ $distribution->date_distribution->format('d/m') }} - {{ $distribution->bande->code }} : {{ \App\Models\Intrant::formater($distribution->quantite) }} {{ $distribution->intrant->unite }}</div>
-        @empty
-            <p class="text-secondary mb-0">Aucune distribution.</p>
-        @endforelse
-    </div></div></div>
-    <div class="col-lg-4"><div class="card"><div class="card-body">
-        <h2 class="h6">Stocks critiques</h2>
-        @forelse ($critiques as $intrant)
-            <div class="border-bottom py-1">{{ $intrant->nom }} : {{ \App\Models\Intrant::formater($intrant->stock_actuel) }} {{ $intrant->unite }}</div>
-        @empty
-            <p class="text-secondary mb-0">Aucun stock critique.</p>
-        @endforelse
-    </div></div></div>
+    <div class="c2">
+        <div class="card">
+            <div class="ch"><h3>Bandes en cours</h3><a href="{{ route('bandes.index') }}">Toutes les bandes</a></div>
+            @if ($bandes->isEmpty())
+                <x-vide message="Aucune bande en cours." icone="layers" />
+            @else
+                <x-bandes-en-cours :bandes="$bandes" />
+            @endif
+        </div>
+
+        <div class="stack">
+            <div class="card">
+                <div class="ch"><h3>Stocks critiques</h3><a href="{{ route('intrants.index', ['critique' => 1]) }}">Voir les stocks</a></div>
+                @if ($critiques->isEmpty())
+                    <div class="pad muted">Aucun stock critique.</div>
+                @else
+                    <div class="rows">
+                        @foreach ($critiques as $intrant)
+                            <div>
+                                <a class="lk" href="{{ route('intrants.show', $intrant) }}">{{ $intrant->nom }}</a>
+                                <span>{{ \App\Models\Intrant::formater($intrant->stock_actuel) }} {{ $intrant->unite }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <div class="card">
+                <div class="ch"><h3>Dernières distributions</h3><a href="{{ route('distributions.index') }}">Tout voir</a></div>
+                @if ($distributions->isEmpty())
+                    <div class="pad muted">Aucune distribution.</div>
+                @else
+                    <div class="rows">
+                        @foreach ($distributions as $distribution)
+                            <div>
+                                <span><b>{{ $distribution->bande->code }}</b> <span class="muted">{{ $distribution->intrant->nom }}</span></span>
+                                <span>{{ \App\Models\Intrant::formater($distribution->quantite) }} {{ $distribution->intrant->unite }}, {{ $distribution->date_distribution->format('d/m') }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
 </div>
 @endsection

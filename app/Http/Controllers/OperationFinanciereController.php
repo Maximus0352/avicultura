@@ -58,7 +58,22 @@ class OperationFinanciereController extends Controller
 
         $bandes = BandeElevage::orderBy('code')->get();
 
-        return view('finances.index', compact('operations', 'bandes', 'totaux', 'du', 'au'));
+        // Compteurs des onglets : même période, catégorie et bande, tous types confondus.
+        $compteurs = OperationFinanciere::query()
+            ->whereDate('date_operation', '>=', $du)
+            ->whereDate('date_operation', '<=', $au)
+            ->when($request->query('categorie'), fn ($requete, $categorie) => $requete->where('categorie', $categorie))
+            ->when(
+                ctype_digit((string) $request->query('bande')),
+                fn ($requete) => $requete->where('bande_id', (int) $request->query('bande'))
+            )
+            ->selectRaw('type, COUNT(*) AS total')
+            ->groupBy('type')
+            ->pluck('total', 'type')
+            ->map(fn ($total) => (int) $total)
+            ->all();
+
+        return view('finances.index', compact('operations', 'bandes', 'totaux', 'du', 'au', 'compteurs'));
     }
 
     public function create(): View

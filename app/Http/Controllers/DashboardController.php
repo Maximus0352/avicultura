@@ -10,12 +10,14 @@ use App\Models\Exploitation;
 use App\Models\Intrant;
 use App\Models\User;
 use App\Services\DashboardService;
+use App\Services\EffectifService;
+use App\Models\Mortalite;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DashboardService $service)
+    public function __construct(private DashboardService $service, private EffectifService $effectifs)
     {
     }
 
@@ -42,13 +44,21 @@ class DashboardController extends Controller
             'activites' => Activite::with('bande')->orderByDesc('date_activite')->orderByDesc('id')->limit(5)->get(),
             'du' => $du,
             'au' => $au,
+            'bandes' => $this->effectifs->bandesEnCoursAvecVivant()->loadMissing(['poulailler', 'production']),
+            'alertes' => Alerte::with('intrant')->whereIn('statut', ['non_lue', 'lue'])->orderByDesc('date_alerte')->limit(4)->get(),
+            'causes' => Mortalite::whereBetween('date_mortalite', [$du, $au])
+                ->selectRaw('motif, SUM(quantite) AS total')
+                ->groupBy('motif')
+                ->orderByDesc('total')
+                ->pluck('total', 'motif')
+                ->map(fn ($total) => (int) $total),
         ]);
     }
 
     private function agent(): View
     {
         return view('agent.dashboard', [
-            'bandes' => BandeElevage::where('statut', 'en_cours')->orderBy('code')->get(),
+            'bandes' => $this->effectifs->bandesEnCoursAvecVivant()->loadMissing(['poulailler', 'production']),
             'distributions' => DistributionAliment::with(['bande', 'intrant'])->orderByDesc('date_distribution')->orderByDesc('id')->limit(5)->get(),
             'activites' => Activite::with('bande')->orderByDesc('date_activite')->orderByDesc('id')->limit(5)->get(),
             'critiques' => Intrant::where('actif', true)->whereColumn('stock_actuel', '<=', 'seuil_critique')->orderBy('nom')->get(),
@@ -65,6 +75,7 @@ class DashboardController extends Controller
                 'inactives' => Exploitation::where('statut', 'inactive')->count(),
                 'utilisateurs' => User::count(),
             ],
+            'recentes' => Exploitation::latest()->latest('id')->limit(5)->get(),
         ]);
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreDistributionRequest;
 use App\Models\BandeElevage;
 use App\Models\DistributionAliment;
 use App\Models\Intrant;
+use App\Services\EffectifService;
 use App\Services\DistributionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,7 +60,7 @@ class DistributionAlimentController extends Controller
         Gate::authorize('create', DistributionAliment::class);
 
         return view('distributions.create', [
-            'bandes' => BandeElevage::where('statut', 'en_cours')->orderBy('code')->get(),
+            'bandes' => app(EffectifService::class)->bandesEnCoursAvecVivant(),
             'intrants' => Intrant::where('categorie', 'aliment')->where('actif', true)->orderBy('nom')->get(),
         ]);
     }

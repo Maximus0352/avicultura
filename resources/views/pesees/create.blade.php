@@ -1,23 +1,23 @@
 @extends('layouts.app')
 
-@section('titre', 'Nouvelle pesée - Avicultura')
+@section('titre', 'Enregistrer une pesée - Avicultura')
+
+@section('fil', 'Nouvelle saisie')
 
 @section('contenu')
-<h1 class="h3 mb-3">Enregistrer une pesée</h1>
-<div class="row">
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-body">
-                <form method="POST" action="{{ route('pesees.store') }}" novalidate>
-                    @csrf
-                    @include('pesees._form')
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Enregistrer</button>
-                        <a href="{{ route('pesees.index') }}" class="btn btn-outline-secondary">Annuler</a>
-                    </div>
-                </form>
+<x-entete titre="Enregistrer une pesée" />
+<div class="quick">
+    <form class="card form" method="POST" action="{{ route('pesees.store') }}" novalidate>
+        @csrf
+        <div class="fs">
+            <div class="fields">
+                @include('pesees._form')
             </div>
         </div>
+        <x-pied :retour="route('pesees.index')" libelle="Enregistrer" annuler="Annuler" />
+    </form>
+    <div class="stack">
+        <x-contexte-bande :bandes="$bandes" :choisie="old('bande_id', is_string(request('bande')) ? request('bande') : null)" />
     </div>
 </div>
 @endsection
