@@ -11,7 +11,7 @@ Projet ESMIA L3 SIO : Laravel, cryptographie RSA, Machine Learning.
 - Stock protégé contre la concurrence : transaction, verrou de ligne, contrainte CHECK en base.
 - Alertes de stock critique : événement après commit, listener, notification mail en file d'attente.
 - Ventes avec recette automatique, finances et solde, tableaux de bord avec cache versionné.
-- Observations sanitaires chiffrées (RSA-2048 OAEP/SHA-256 + AES-256-GCM).
+- Observations sanitaires chiffrées en AES-128-ECB (implémentation Python de l'exercice, `crypto/aes_ecb.py`).
 - Prédiction du poids moyen (régression linéaire polynomiale écrite à la main).
 - API REST v1 (Sanctum).
 
@@ -28,8 +28,8 @@ php artisan key:generate
 Dans `.env` : paramètres MySQL, puis
 
 ```
-RSA_KEY_PASSPHRASE=une-longue-phrase-secrete
-RSA_PYTHON=python
+AES_KEY=32-caracteres-hexadecimaux (voir ci-dessous)
+CRYPTO_PYTHON=python
 QUEUE_CONNECTION=database
 MAIL_MAILER=log
 ```
@@ -38,10 +38,12 @@ Créer les bases `avicultura` et `avicultura_test`, puis :
 
 ```
 php artisan migrate:fresh --seed --seeder=DemoSeeder
-php artisan chiffrement:generer-cles
+php artisan chiffrement:generer-cle
 ```
 
-(Générer les clés avant le seeder si l'on veut l'observation chiffrée de démonstration.)
+`chiffrement:generer-cle` affiche une ligne `AES_KEY=...` à copier dans `.env` (rien n'est écrit sur disque). Renseigner `AES_KEY` avant le seeder si l'on veut l'observation chiffrée de démonstration. Sauvegarder la clé hors du dépôt : sans elle, les observations sont illisibles.
+
+Si la base contient des observations de l'ancien format RSA (paquets `v:1`, clés dans `storage/app/keys`), elles restent lisibles. Pour les convertir sans rien supprimer : `php artisan chiffrement:migrer-observations --dry-run`, puis sans `--dry-run`. Ne supprimer les clés RSA qu'une fois la migration terminée et sauvegardée.
 Après toute nouvelle migration : `php artisan migrate:fresh --env=testing`.
 
 ## Lancement
@@ -66,7 +68,9 @@ Le second terminal envoie les courriels d'alerte (écrits dans `storage/logs/lar
 - Tests : `$env:XDEBUG_MODE="off"` puis `php artisan test` (280 tests).
 - Démonstration de concurrence : `php artisan stock:demo-concurrence` (avec `--naif` pour montrer le défaut sans verrou).
 - Modèle de prédiction : `python ml\entrainer_modele.py` (régénère `ml/modele_poids.json`).
-- Clés RSA : `php artisan chiffrement:generer-cles` (`--force` rend les anciennes observations illisibles).
+- Clé AES : `php artisan chiffrement:generer-cle` (changer `AES_KEY` rend les observations existantes illisibles).
+- Migration RSA vers AES : `php artisan chiffrement:migrer-observations [--dry-run]`.
+- Tests Python du chiffrement : `python -m unittest discover tests/Python`.
 
 ## API REST (`/api/v1`)
 
@@ -76,7 +80,7 @@ Authentification par jeton Bearer ; l'administrateur n'a pas accès.
 ## Limites connues
 
 - Les données du modèle de prédiction sont synthétiques : les métriques mesurent l'ajustement à la simulation, pas à de vrais élevages.
-- La clé privée RSA est détenue par le serveur (protégée par passphrase) : le chiffrement protège la base, pas contre un serveur compromis.
+- Le mode ECB n'authentifie pas : une observation chiffrée peut être modifiée, tronquée, réordonnée par blocs ou copiée vers une autre bande sans détection fiable, et deux blocs de 16 octets identiques donnent deux blocs chiffrés identiques. La clé AES est détenue par le serveur : le chiffrement protège la base, pas contre un serveur compromis. Pour des données réelles, AES-GCM serait plus sûr.
 - Ventes, distributions, mouvements de stock et opérations financières ne sont pas modifiables : une erreur se corrige par un ajustement de stock ou une opération inverse.
 - Corriger une mortalité ne recontrôle pas les pesées déjà saisies.
 - La sécurité sous concurrence repose sur les verrous InnoDB ; PHPUnit ne peut pas la simuler, d'où la commande de démonstration.

@@ -3,12 +3,17 @@
 namespace App\Services;
 
 use App\Exceptions\ChiffrementException;
+use App\Services\Concerns\ExecuteUnScriptPython;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Log;
-use Symfony\Component\Process\Process;
 
+/**
+ * @deprecated Ancien chiffrement (RSA-OAEP + AES-GCM, paquets v1). Conservé uniquement
+ * pour relire et migrer les données existantes vers AesEcbService ; ne plus l'utiliser pour chiffrer.
+ */
 class RsaService
 {
+    use ExecuteUnScriptPython;
+
     public function chiffrer(string $texte, string $contexte): string
     {
         $resultat = $this->executer('chiffrer', ['texte' => $texte, 'aad' => $contexte]);
@@ -46,31 +51,14 @@ class RsaService
 
     private function executer(string $commande, array $donnees): array
     {
-        $processus = new Process(
-            [config('chiffrement.python'), base_path(config('chiffrement.script')), $commande],
-            base_path(),
+        return $this->executerScript(
+            (string) config('chiffrement.script'),
+            $commande,
+            $donnees,
             [
                 'RSA_KEY_DIR' => (string) config('chiffrement.dossier'),
                 'RSA_KEY_PASSPHRASE' => (string) config('chiffrement.passphrase'),
-                'PYTHONUTF8' => '1',
             ]
         );
-        $processus->setInput(json_encode($donnees ?: new \stdClass()));
-        $processus->setTimeout(120);
-        $processus->run();
-
-        $sortie = json_decode($processus->getOutput(), true);
-
-        if (! $processus->isSuccessful() || ! is_array($sortie) || isset($sortie['erreur'])) {
-            Log::error('Echec du chiffrement', [
-                'commande' => $commande,
-                'erreur' => is_array($sortie) ? ($sortie['erreur'] ?? 'inconnue') : 'sortie invalide',
-                'code' => $processus->getExitCode(),
-            ]);
-
-            throw new ChiffrementException('Le service de chiffrement est indisponible.');
-        }
-
-        return $sortie;
     }
 }

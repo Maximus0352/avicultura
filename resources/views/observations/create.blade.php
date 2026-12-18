@@ -11,7 +11,7 @@
         @csrf
         <div class="fs">
             <div class="fields">
-                <div class="field w"><div class="note"><x-icone nom="lock" /><span>Le texte est chiffré (RSA-OAEP et AES-GCM) avant son enregistrement. Il ne sera pas conservé en cas d'erreur de saisie : conservez une copie avant d'envoyer.</span></div></div>
+                <div class="field w"><div class="note"><x-icone nom="lock" /><span>Le texte est chiffré (AES-128-ECB) avant son enregistrement. Il ne sera pas conservé en cas d'erreur de saisie : conservez une copie avant d'envoyer.</span></div></div>
                 <x-champ nom="bande_id" label="Bande" type="select" vide="Choisir une bande en cours" data-choix-bande
                          :valeur="is_string(request('bande')) ? request('bande') : null" :options="$bandes->pluck('code', 'id')->all()" />
                 <x-champ nom="date_observation" label="Date" type="date" :max="now()->toDateString()" :valeur="now()->toDateString()" />

@@ -85,7 +85,7 @@ class DemoSeeder extends Seeder
                 'date_operation' => now()->subDays(6)->toDateString(), 'bande_id' => $bande->id, 'description' => 'Achat de maïs',
             ]);
 
-            if (app(\App\Services\RsaService::class)->clesExistent()) {
+            if (app(\App\Services\AesEcbService::class)->cleConfiguree()) {
                 app(ObservationSanitaireService::class)->creer($agent, [
                     'bande_id' => $bande->id, 'date_observation' => now()->subDays(3)->toDateString(),
                     'contenu_observation' => 'Quelques cas de coryza légers, surveillance renforcée.',

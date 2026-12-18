@@ -7,6 +7,7 @@ use App\Services\RsaService;
 use Tests\Concerns\UtiliseDesClesDeTest;
 use Tests\TestCase;
 
+/** Ancien chiffrement RSA : conservé pour relire et migrer les paquets v1. */
 class RsaServiceTest extends TestCase
 {
     use UtiliseDesClesDeTest;
@@ -17,7 +18,7 @@ class RsaServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->preparerCles();
+        $this->preparerClesRsaHeritage();
         $this->rsa = app(RsaService::class);
     }
 
@@ -125,20 +126,5 @@ class RsaServiceTest extends TestCase
         } catch (ChiffrementException) {
             $this->assertFileDoesNotExist($dossier . DIRECTORY_SEPARATOR . 'private.pem');
         }
-    }
-
-    public function test_la_commande_ne_remplace_pas_des_cles_existantes_sans_force(): void
-    {
-        $dossier = $this->dossierNeuf();
-        config(['chiffrement.dossier' => $dossier]);
-
-        $this->artisan('chiffrement:generer-cles')->assertSuccessful();
-        $avant = file_get_contents($dossier . DIRECTORY_SEPARATOR . 'private.pem');
-
-        $this->artisan('chiffrement:generer-cles')->assertFailed();
-        $this->assertSame($avant, file_get_contents($dossier . DIRECTORY_SEPARATOR . 'private.pem'));
-
-        $this->artisan('chiffrement:generer-cles', ['--force' => true])->assertSuccessful();
-        $this->assertNotSame($avant, file_get_contents($dossier . DIRECTORY_SEPARATOR . 'private.pem'));
     }
 }

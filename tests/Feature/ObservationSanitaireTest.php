@@ -175,8 +175,10 @@ class ObservationSanitaireTest extends TestCase
             ->once();
     }
 
-    public function test_un_contenu_copie_vers_une_autre_bande_ne_se_dechiffre_pas(): void
+    public function test_limite_ecb_un_contenu_copie_vers_une_autre_bande_se_dechiffre(): void
     {
+        // Limite connue du mode ECB : contrairement à l'ancien AES-GCM, le contexte
+        // (exploitation|bande) n'est pas lié au chiffré, donc une copie n'est pas détectée.
         $a = $this->observation($this->agent);
         $b = $this->observation($this->agent, $this->creerBande('B-BETA'), 'Autre observation');
 
@@ -184,8 +186,52 @@ class ObservationSanitaireTest extends TestCase
 
         $this->actingAs($this->responsable)
             ->get("/observations/{$b->id}")
-            ->assertRedirect('/observations')
-            ->assertSessionHas('erreur');
+            ->assertOk()
+            ->assertSee(self::TEXTE);
+    }
+
+    public function test_une_observation_au_format_rsa_reste_lisible(): void
+    {
+        $this->preparerClesRsaHeritage();
+        $ancien = app(\App\Services\RsaService::class)->chiffrer(self::TEXTE, $this->ferme->id . '|' . $this->bande->id);
+        $observation = $this->observation($this->agent);
+        DB::table('observations_sanitaires')->where('id', $observation->id)->update(['contenu_chiffre' => $ancien]);
+
+        $this->actingAs($this->responsable)
+            ->get("/observations/{$observation->id}")
+            ->assertOk()
+            ->assertSee(self::TEXTE);
+    }
+
+    public function test_la_commande_migre_les_observations_rsa_vers_aes_sans_perte(): void
+    {
+        $this->preparerClesRsaHeritage();
+        $contexte = $this->ferme->id . '|' . $this->bande->id;
+        $ancien = app(\App\Services\RsaService::class)->chiffrer(self::TEXTE, $contexte);
+        $observation = $this->observation($this->agent);
+        DB::table('observations_sanitaires')->where('id', $observation->id)->update(['contenu_chiffre' => $ancien]);
+
+        $this->artisan('chiffrement:migrer-observations', ['--dry-run' => true])->assertSuccessful();
+        $this->assertSame($ancien, $observation->fresh()->contenu_chiffre);
+
+        $this->artisan('chiffrement:migrer-observations')->assertSuccessful();
+        $migre = $observation->fresh()->contenu_chiffre;
+        $this->assertTrue(\App\Services\AesEcbService::estAuFormatAes($migre));
+        $this->assertSame(self::TEXTE, app(\App\Services\AesEcbService::class)->dechiffrer($migre, $contexte));
+
+        // Relancer la commande ne change plus rien.
+        $this->artisan('chiffrement:migrer-observations')->assertSuccessful();
+        $this->assertSame($migre, $observation->fresh()->contenu_chiffre);
+    }
+
+    public function test_une_observation_illisible_est_laissee_intacte_par_la_migration(): void
+    {
+        $this->preparerClesRsaHeritage();
+        $observation = $this->observation($this->agent);
+        DB::table('observations_sanitaires')->where('id', $observation->id)->update(['contenu_chiffre' => '{"v":1,"ck":"x","n":"x","cf":"x"}']);
+
+        $this->artisan('chiffrement:migrer-observations')->assertFailed();
+        $this->assertSame('{"v":1,"ck":"x","n":"x","cf":"x"}', $observation->fresh()->contenu_chiffre);
     }
 
     public function test_les_listes_ne_montrent_jamais_le_contenu_et_l_agent_ne_voit_que_les_siennes(): void
@@ -221,7 +267,7 @@ class ObservationSanitaireTest extends TestCase
 
     public function test_un_chiffrement_indisponible_n_enregistre_rien(): void
     {
-        config(['chiffrement.dossier' => sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'avicultura_sans_cles_' . uniqid()]);
+        config(['chiffrement.aes.cle' => null]);
 
         $this->actingAs($this->agent)
             ->post('/observations', $this->donnees())

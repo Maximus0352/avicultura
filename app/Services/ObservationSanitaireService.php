@@ -9,13 +9,17 @@ use Illuminate\Support\Facades\Log;
 
 class ObservationSanitaireService
 {
-    public function __construct(private RsaService $rsa, private ControleBande $controle)
+    public function __construct(
+        private AesEcbService $aes,
+        private RsaService $rsaHeritage,
+        private ControleBande $controle
+    )
     {
     }
 
     public function creer(User $acteur, array $donnees): ObservationSanitaire
     {
-        $paquet = $this->rsa->chiffrer(
+        $paquet = $this->aes->chiffrer(
             $donnees['contenu_observation'],
             $this->contexte((int) $acteur->exploitation_id, (int) $donnees['bande_id'])
         );
@@ -37,10 +41,12 @@ class ObservationSanitaireService
 
     public function lire(ObservationSanitaire $observation, User $lecteur): string
     {
-        $texte = $this->rsa->dechiffrer(
-            $observation->contenu_chiffre,
-            $this->contexte((int) $observation->exploitation_id, (int) $observation->bande_id)
-        );
+        $contexte = $this->contexte((int) $observation->exploitation_id, (int) $observation->bande_id);
+
+        // Les paquets v1 (RSA-OAEP + AES-GCM) restent lisibles tant qu'ils n'ont pas été migrés.
+        $texte = AesEcbService::estAuFormatAes($observation->contenu_chiffre)
+            ? $this->aes->dechiffrer($observation->contenu_chiffre, $contexte)
+            : $this->rsaHeritage->dechiffrer($observation->contenu_chiffre, $contexte);
 
         Log::info('Observation sanitaire dechiffree', [
             'observation_id' => $observation->id,
